@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -21,6 +22,11 @@ import 'package:nuroved_patient/features/profile/controllers/profile_controller.
 import 'package:nuroved_patient/features/records/controllers/records_controller.dart';
 import 'package:nuroved_patient/features/routine/controllers/routine_controller.dart';
 import 'package:nuroved_patient/features/visits/controllers/visits_controller.dart';
+import 'package:nuroved_patient/core/services/intelligence/pdf_text_extractor.dart';
+import 'package:nuroved_patient/core/services/scanner/document_processing_service.dart';
+import 'package:nuroved_patient/core/utils/launcher_utils.dart';
+import 'package:nuroved_patient/features/records/screens/add_record_screen.dart';
+import 'package:nuroved_patient/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -372,6 +378,214 @@ void main() {
           result.failureOrNull?.message,
           contains('Backend is not configured'),
         );
+        repo.dispose();
+      },
+    );
+  });
+
+  group('SEC-6: Clinical Data Ownership & Upload Authorization', () {
+    test(
+      'RecordsController rejects upload with AuthFailure when profile id is empty',
+      () async {
+        // Reset profile with empty ID (unauthenticated state)
+        ProfileController.resetForTesting(
+          initialProfile: const UserProfile(
+            id: '',
+            name: '',
+            email: '',
+            phone: '',
+            dateOfBirth: '',
+            gender: '',
+            height: '',
+            weight: '',
+            bloodGroup: '',
+            allergies: [],
+            chronicConditions: [],
+          ),
+        );
+
+        final repo = FakeRecordsRepository();
+        RecordsController.resetForTesting(repository: repo);
+
+        final validFile = AppPlatformFile(
+          name: 'lab.pdf',
+          size: 4,
+          bytes: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+        );
+
+        final result = await RecordsController.instance.uploadAndSaveRecord(
+          title: 'Unauthenticated Test Report',
+          recordType: 'Lab',
+          date: '2026-01-10T10:00:00Z',
+          file: validFile,
+        );
+
+        expect(result.isFailure, isTrue);
+        expect(
+          result.failureOrNull?.message,
+          contains('User is not authenticated'),
+        );
+        expect(RecordsController.instance.records, isEmpty);
+      },
+    );
+  });
+
+  group('SEC-7: AddRecordScreen Initial File Hardening', () {
+    testWidgets(
+      'AddRecordScreen validates initialFile and rejects invalid content signatures',
+      (tester) async {
+        // Initial file disguised as PDF but with executable bytes
+        final maliciousFile = AppPlatformFile(
+          name: 'malicious.pdf',
+          size: 4,
+          bytes: Uint8List.fromList([0x4D, 0x5A, 0x90, 0x00]), // MZ header
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: AddRecordScreen(initialFile: maliciousFile),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Verification snackbar is displayed informing user of invalid signature
+        expect(
+          find.textContaining('content signature does not match PDF format'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('AddRecordScreen accepts and displays valid initialFile', (
+      tester,
+    ) async {
+      final validFile = AppPlatformFile(
+        name: 'legit_report.pdf',
+        size: 4,
+        bytes: Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AddRecordScreen(initialFile: validFile),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('legit_report.pdf'), findsWidgets);
+    });
+  });
+
+  group('SEC-8: LauncherUtils Scheme Whitelisting', () {
+    test('LauncherUtils blocks dangerous and unapproved schemes', () async {
+      // file:// scheme
+      final fileResult = await LauncherUtils.launchURL('file:///etc/passwd');
+      expect(fileResult, isFalse);
+
+      // javascript: pseudo-scheme
+      final jsResult = await LauncherUtils.launchURL('javascript:alert(1)');
+      expect(jsResult, isFalse);
+
+      // content:// Android content provider
+      final contentResult = await LauncherUtils.launchURL(
+        'content://contacts/people',
+      );
+      expect(contentResult, isFalse);
+
+      // custom scheme
+      final customResult = await LauncherUtils.launchURL(
+        'customscheme://exploit',
+      );
+      expect(customResult, isFalse);
+    });
+  });
+
+  group('SEC-9: Bounded Document Scanner & PDF Compilation', () {
+    test(
+      'DocumentProcessingService.compileToPdf rejects empty page list',
+      () async {
+        expect(
+          () => DocumentProcessingService.compileToPdf([]),
+          throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      'DocumentProcessingService.compileToPdf rejects > 50 pages to defend against DoS',
+      () async {
+        final dummyPage = Uint8List.fromList([
+          0xFF, 0xD8, 0xFF, 0xE0, // Minimal JPEG header
+          0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01,
+        ]);
+        final excessivePages = List.generate(51, (_) => dummyPage);
+
+        expect(
+          () => DocumentProcessingService.compileToPdf(excessivePages),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('Maximum of 50 pages allowed'),
+            ),
+          ),
+        );
+      },
+    );
+  });
+
+  group('SEC-10: Memory-Bounded PDF Text Extraction', () {
+    test(
+      'PdfTextExtractor safely handles empty, corrupt, or non-PDF input',
+      () {
+        expect(PdfTextExtractor.extractText(Uint8List(0)), isEmpty);
+        expect(
+          PdfTextExtractor.extractText(Uint8List.fromList([1, 2, 3])),
+          isEmpty,
+        );
+        expect(
+          PdfTextExtractor.extractText(Uint8List.fromList([0x4D, 0x5A, 0x00])),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
+      'PdfTextExtractor parses valid PDF and respects bounds without crashing',
+      () {
+        final samplePdf = Uint8List.fromList([
+          ...ascii.encode('%PDF-1.4\n'),
+          ...ascii.encode('/Title (Cardiology Clinical Summary)\n'),
+          ...ascii.encode('stream\n(Patient: John Doe) Tj\nendstream\n%%EOF'),
+        ]);
+
+        final text = PdfTextExtractor.extractText(samplePdf);
+        expect(text, contains('Cardiology Clinical Summary'));
+      },
+    );
+  });
+
+  group('SEC-11: Token Refresh Resilience in Session Restoration', () {
+    test(
+      'SupabaseAuthRepository.restoreSession handles expired session gracefully without crashing',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'nuroved_supabase_access_token': 'expired-jwt-token',
+          'nuroved_supabase_refresh_token': 'test-refresh-token',
+          'nuroved_supabase_user_cache':
+              '{"id": "user-abc", "name": "Jane Doe"}',
+        });
+
+        final repo = SupabaseAuthRepository();
+        // Since backend is unconfigured in test environment, it restores offline user from cache
+        final result = await repo.restoreSession();
+
+        expect(result.isSuccess, isTrue);
+        expect(result.dataOrNull?.id, equals('user-abc'));
         repo.dispose();
       },
     );

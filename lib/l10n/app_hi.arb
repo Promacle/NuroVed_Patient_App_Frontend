@@ -39,6 +39,8 @@
   "commonRemove": "हटाएं",
   "commonAdd": "जोड़ें",
   "commonAll": "सभी",
+  "commonSelectAll": "सभी चुनें",
+  "commonDeselectAll": "सभी अचयनित करें",
   "splashTagline": "आपका स्वास्थ्य, आपका नियंत्रण",
   "splashGettingStarted": "शुरू हो रहा है...",
   "splashSkip": "छोड़ें",
@@ -873,6 +875,40 @@
   "premiumContinueButton": "प्रीमियम पर आगे बढ़ें",
   "premiumPreviewNotice": "सदस्यता वर्तमान में पूर्वावलोकन मोड में हैं। स्टोर रिलीज़ तक इन-ऐप चेकआउट अक्षम है।",
   "premiumPerMonth": "/माह",
+  "premiumCategoryClinical": "क्लिनिकल और रिकॉर्ड्स",
+  "premiumCategoryIntelligence": "इंटेलिजेंस और पोषण",
+  "premiumCategoryConnected": "कनेक्टेड केयर और परिवार",
+  "premiumBadgeIncluded": "शामिल",
+  "premiumBadgeComingSoon": "जल्द आ रहा है",
+  "premiumTrustPrivacyTitle": "100% निजी और एन्क्रिप्टेड",
+  "premiumTrustPrivacySub": "आपके मेडिकल रिकॉर्ड डिवाइस पर एन्क्रिप्टेड हैं। व्यक्तिगत स्वास्थ्य डेटा कभी बेचा या साझा नहीं किया जाता है।",
+  "premiumTrustCancelTitle": "कभी भी रद्द करें",
+  "premiumTrustCancelSub": "कोई लॉक-इन या रद्दीकरण शुल्क नहीं। अपने ऐप स्टोर सेटिंग्स में आसानी से सदस्यता प्रबंधित करें।",
+  "premiumFaqSectionTitle": "अक्सर पूछे जाने वाले प्रश्न",
+  "premiumFaqQ1": "NuroVed प्रीमियम में क्या सुविधाएं शामिल हैं?",
+  "premiumFaqA1": "प्रीमियम आपको पारिवारिक प्रोफाइल, असीमित दस्तावेज़ स्कैनिंग, AI स्वास्थ्य अंतर्दृष्टि और स्मार्ट आहार सिफारिशों तक पहुंच प्रदान करता है।",
+  "premiumFaqQ2": "क्या मैं किसी भी समय अपनी सदस्यता रद्द कर सकता हूँ?",
+  "premiumFaqA2": "हाँ, आप नवीनीकरण तिथि से पहले अपने Google Play या App Store खाता सेटिंग्स के माध्यम से किसी भी समय रद्द कर सकते हैं।",
+  "premiumFaqQ3": "क्या मेरा स्वास्थ्य डेटा सुरक्षित और गोपनीय है?",
+  "premiumFaqA3": "हाँ, आपके मेडिकल रिकॉर्ड डिवाइस पर और ट्रांजिट में एन्क्रिप्टेड हैं। आपकी स्पष्ट सहमति के बिना आपकी व्यक्तिगत स्वास्थ्य जानकारी कभी बेची या साझा नहीं की जाती है।",
+  "premiumFaqQ4": "बिलिंग और नवीनीकरण कैसे काम करता है?",
+  "premiumFaqA4": "सदस्यता चुनी गई आवृत्ति (मासिक या वार्षिक) पर स्वतः नवीनीकृत हो जाती है जब तक कि अवधि समाप्त होने से कम से कम 24 घंटे पहले रद्द न की जाए।",
+  "premiumRestorePurchases": "खरीदारी पुनर्स्थापित करें",
+  "premiumRestoring": "सदस्यता स्थिति की जाँच की जा रही है...",
+  "premiumRestoreNoActive": "इस खाते के लिए कोई सक्रिय स्टोर सदस्यता नहीं मिली।",
+  "premiumRestoreSuccess": "सदस्यता सफलतापूर्वक पुनर्स्थापित की गई।",
+  "premiumActiveBadge": "सक्रिय प्रीमियम सदस्य",
+  "premiumActiveRenewalInfo": "आपकी सदस्यता वर्तमान में सक्रिय है ({planName})।",
+  "@premiumActiveRenewalInfo": {
+    "placeholders": {
+      "planName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumManageSubscription": "सदस्यता प्रबंधित करें",
+  "premiumFreeTierLabel": "मुफ़्त",
+  "premiumPaidTierLabel": "प्रीमियम",
   "reportProblemEmptyDesc": "इस डिवाइस पर आपके द्वारा रिपोर्ट की गई कोई भी समस्या स्थानीय डायग्नोस्टिक ट्रैकिंग के लिए यहां दर्ज की जाएगी।",
   "reportProblemDeviceRecorded": "डायग्नोस्टिक विश्लेषण के लिए इस डिवाइस पर रिकॉर्ड किया गया।",
   "customerSupportFaqQ1": "NuroVed क्या है और यह कैसे काम करता है?",
@@ -912,5 +948,327 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recordsScanDocumentOption": "दस्तावेज़ स्कैन करें",
+  "recordsScanDocumentSubtitle": "ऑटो एज-डिटेक्शन, मल्टी-पेज और PDF निर्यात",
+  "recordsUploadFileSubtitle": "PDF या इमेज फाइलें अपलोड करें (अधिकतम 10MB)",
+  "recordsDocumentAttached": "दस्तावेज़ संलग्न है",
+  "recordsRemoveDocument": "दस्तावेज़ हटाएं",
+  "recordsOptionalDetails": "अतिरिक्त विवरण (वैकल्पिक)",
+  "scannerTitle": "दस्तावेज़ स्कैनर",
+  "scannerCropTitle": "पर्सपेक्टिव और कोने समायोजित करें",
+  "scannerCropSubtitle": "दस्तावेज़ सीमाओं को संरेखित करने के लिए कोने के हैंडल खींचें",
+  "scannerFilterOriginal": "मूल",
+  "scannerFilterGrayscale": "ग्रेस्केल",
+  "scannerFilterDocument": "साफ़ दस्तावेज़",
+  "scannerAddPage": "पेज जोड़ें",
+  "scannerPageCount": "पेज {current} / {total}",
+  "scannerRetake": "पुनः लें",
+  "scannerDeletePage": "पेज हटाएं",
+  "scannerDone": "दस्तावेज़ सहेजें",
+  "scannerProcessing": "दस्तावेज़ संसाधित हो रहा है...",
+  "scannerExportPdf": "मल्टी-पेज PDF के रूप में निर्यात करें",
+  "scannerExportImage": "इमेज के रूप में निर्यात करें",
+  "scannerNoCameraError": "इस डिवाइस पर कैमरा उपलब्ध नहीं है",
+  "scannerSinglePageBadge": "1 पेज • {size}",
+  "scannerMultiPageBadge": "{count} पेज • {size}",
+  "intelligenceTitle": "दस्तावेज़ विश्लेषण",
+  "intelligenceAnalyzing": "दस्तावेज़ का विश्लेषण हो रहा है...",
+  "intelligenceExtractingText": "टेक्स्ट और विवरण निकाला जा रहा है...",
+  "intelligenceSuggestedType": "सुझाई गई श्रेणी: {type}",
+  "@intelligenceSuggestedType": {
+    "description": "Suggested document category",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "intelligenceSwitchType": "बदलें",
+  "intelligenceDismiss": "खारिज करें",
+  "intelligencePatientMismatch": "दस्तावेज़ में मरीज़ का नाम '{detectedName}' दिख रहा है",
+  "@intelligencePatientMismatch": {
+    "description": "Patient name mismatch warning",
+    "placeholders": {
+      "detectedName": {
+        "type": "String"
+      }
+    }
+  },
+  "intelligenceNoTextFound": "इस दस्तावेज़ में पठनीय टेक्स्ट नहीं मिला",
+  "intelligenceRetry": "पुनः विश्लेषण करें",
+  "intelligenceSkip": "छोड़ें",
+  "intelligenceDoctorLabel": "डॉक्टर / चिकित्सक",
+  "intelligenceHospitalLabel": "अस्पताल / क्लिनिक",
+  "intelligenceAutoExtracted": "स्वतः निकाला गया",
+  "intelligenceConfidenceHigh": "उच्च सटीकता",
+  "intelligenceConfidenceMedium": "मध्यम सटीकता",
+  "intelligenceConfidenceLow": "कम सटीकता",
+  "intelligenceReviewedByYou": "सहेजने से पहले नीचे दिए गए सुझावों की समीक्षा करें",
+  "scannerUseScanAndAddRecord": "स्कैन का उपयोग करें और रिकॉर्ड जोड़ें",
+  "scannerNoPagesError": "कम से कम एक स्कैन किया गया पृष्ठ आवश्यक है",
+  "scannerAddMorePages": "और पृष्ठ जोड़ें",
+  "recordsAttentionUrgentTitle": "अति आवश्यक ध्यान संकेतक मिला",
+  "recordsAttentionUrgentSubtitle": "इस दस्तावेज़ में स्पष्ट महत्वपूर्ण संकेतक या तत्काल निर्देश पाया गया है।",
+  "recordsAttentionReviewTitle": "समीक्षा अनुशंसित",
+  "recordsAttentionReviewSubtitle": "सॉफ्टवेयर नियम ने असामान्य परिणाम या फॉलो-अप की आवश्यकता वाले निष्कर्ष की पहचान की है।",
+  "recordsAttentionNoneTitle": "कोई नियम-आधारित चेतावनी नहीं मिली",
+  "recordsAttentionNoneSubtitle": "कोई चेतावनी नहीं मिली। यह प्रमाणित नहीं करता कि रिपोर्ट सामान्य है या मरीज पूरी तरह स्वस्थ है।",
+  "recordsAttentionDisclaimer": "यह दस्तावेज़ प्रबंधन सहायता है और चिकित्सीय निदान नहीं है। परामर्श के लिए योग्य डॉक्टर से संपर्क करें।",
+  "recordsSourceExplanation": "कारण: {reason}",
+  "@recordsSourceExplanation": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsClinicalResultsTitle": "नैदानिक और डायग्नोस्टिक परिणाम",
+  "recordsLabResultsTab": "लैब परीक्षण",
+  "recordsMedicationsTab": "दवाइयाँ",
+  "recordsFindingsTab": "निदान और टिप्पणियाँ",
+  "recordsLabTestHeader": "परीक्षण नाम",
+  "recordsLabValueHeader": "परिणाम",
+  "recordsLabRangeHeader": "संदर्भ सीमा",
+  "recordsMedDosage": "खुराक",
+  "recordsMedFrequency": "आवृत्ति",
+  "recordsMedDuration": "अवधि",
+  "recordsMedInstructions": "निर्देश",
+  "recordsPatientUhid": "UHID / मरीज आईडी",
+  "recordsDoctorReg": "पंजीकरण सं.",
+  "recordsDoctorSpeciality": "विशेषज्ञता",
+  "recordsProviderContact": "संपर्क जानकारी",
+  "recordsIssuingDept": "विभाग",
+  "recordsOrderingDoctor": "संदर्भित डॉक्टर",
+  "recordsViewDocumentAction": "दस्तावेज़ देखें",
+  "recordsViewerTitle": "दस्तावेज़ पूर्वावलोकन",
+  "recordsViewerPageIndicator": "पृष्ठ {current} / {total}",
+  "@recordsViewerPageIndicator": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsViewerPrevPage": "पिछला पृष्ठ",
+  "recordsViewerNextPage": "अगला पृष्ठ",
+  "recordsViewerZoomIn": "ज़ूम इन",
+  "recordsViewerZoomOut": "ज़ूम आउट",
+  "recordsViewerResetZoom": "रीसेट ज़ूम",
+  "recordsViewerLoadError": "दस्तावेज़ लोड करने में असमर्थ। कृपया नेटवर्क और अनुमतियाँ जांचें।",
+  "recordsViewerRetry": "पुनः प्रयास करें",
+  "recordsViewerUnauthorized": "दस्तावेज़ देखने की अनुमति नहीं है।",
+  "recordsDuplicateCandidateTitle": "संभावित डुप्लिकेट दस्तावेज़",
+  "recordsDuplicateCandidateMessage": "समान दस्तावेज़ ({details}) पहले से सहेजा हुआ है।",
+  "@recordsDuplicateCandidateMessage": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsProvenanceTitle": "डेटा स्रोत और समीक्षा स्थिति",
+  "recordsProvenanceExtracted": "OCR द्वारा प्राप्त",
+  "recordsProvenanceConfirmed": "उपयोगकर्ता द्वारा सत्यापित",
+  "recordsProvenanceNeedsReview": "समीक्षा आवश्यक",
+  "recordsSummaryTitle": "दस्तावेज़ सारांश",
+  "visitsAttachCountRecords": "{count, plural, =1{1 रिकॉर्ड जोड़ें} other{{count} रिकॉर्ड जोड़ें}}",
+  "@visitsAttachCountRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitsAttachNoRecords": "रिकॉर्ड जोड़ें",
+  "visitsRemoveAttachment": "रिकॉर्ड संलग्नक हटाएं",
+  "visitsRecordsSelectedCount": "{count, plural, =1{1 रिकॉर्ड चुना गया} other{{count} रिकॉर्ड चुने गए}}",
+  "@visitsRecordsSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitsAttachedRecordsSection": "संलग्न रिकॉर्ड",
+  "visitsNoRecordsToAttach": "संलग्न करने के लिए कोई मेडिकल रिकॉर्ड नहीं मिला।",
+  "visitsSearchRecordsHint": "शीर्षक या प्रकार से रिकॉर्ड खोजें...",
+  "visitsDoctorNameOptional": "डॉक्टर का नाम (वैकल्पिक)",
+  "visitsHospitalOptional": "अस्पताल / क्लिनिक (वैकल्पिक)",
+  "visitsSpecialtyOptional": "विशेषज्ञता (वैकल्पिक)",
+  "accessStatusActive": "सक्रिय",
+  "accessStatusPending": "स्वीकृति लंबित",
+  "accessStatusRevoked": "रद्द किया गया",
+  "accessStatusExpired": "समाप्त",
+  "accessSharedForPatient": "{name} के लिए साझा",
+  "@accessSharedForPatient": {
+    "description": "Indicates whose clinical data is shared",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessHealthcareProvider": "स्वास्थ्य सेवा प्रदाता",
+  "accessDelegatedCaregiver": "सौंपा गया देखभालकर्ता",
+  "accessEditPermissions": "अनुमतियां संपादित करें",
+  "accessSavePermissions": "अनुमतियां सहेजें",
+  "accessPermissionsUpdated": "अनुमतियां सफलतापूर्वक अपडेट की गईं",
+  "accessFailedToUpdate": "अनुमतियां अपडेट करने में विफल: {error}",
+  "@accessFailedToUpdate": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accessFailedToRevoke": "एक्सेस रद्द करने में विफल: {error}",
+  "@accessFailedToRevoke": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accessFailedToGrant": "एक्सेस प्रदान करने में विफल: {error}",
+  "@accessFailedToGrant": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accessScopeMedicalRecords": "मेडिकल रिकॉर्ड्स",
+  "accessScopeTimeline": "स्वास्थ्य समयरेखा",
+  "accessScopeMedications": "दवाएं और दिनचर्या",
+  "accessScopeProfile": "बुनियादी प्रोफ़ाइल",
+  "accessAllowed": "अनुमति प्राप्त",
+  "accessRestricted": "प्रतिबंधित",
+  "accessDetailsViewAction": "विवरण देखें",
+  "accessPrivacyHeadline": "आपके रिकॉर्ड १००% निजी हैं",
+  "accessEmptyStateDesc": "वर्तमान में किसी के पास आपके मेडिकल रिकॉर्ड या स्वास्थ्य समयरेखा तक पहुंच नहीं है। केवल आप ही अपने दस्तावेज़ देख सकते हैं या पहुंच प्रदान कर सकते हैं।",
+  "accessSecurityShieldBadge": "पंक्ति स्तर सुरक्षा द्वारा संरक्षित",
+  "familyCareConnectionTitle": "फैमिली केयर कनेक्शन",
+  "familyCareConnectionSubtitle": "समन्वित देखभाल के लिए परिवार के खातों से जुड़ें",
+  "familyTabConnections": "कनेक्शन",
+  "familyTabRequests": "अनुरोध",
+  "familyTabConnect": "कनेक्ट करें",
+  "familyConnectionsHeader": "मेरे परिवार के कनेक्शन",
+  "familyConnectionsSub": "परस्पर जुड़े न्यूरोवेद खाते",
+  "familyPrimaryAccount": "प्राथमिक खाता (स्वयं)",
+  "familyConnectedDate": "{date} को जुड़े",
+  "familyDisconnect": "डिस्कनेक्ट करें",
+  "familyDisconnectTitle": "परिवार के सदस्य को डिस्कनेक्ट करें?",
+  "familyDisconnectMessage": "क्या आप वाकई \"{name}\" को डिस्कनेक्ट करना चाहते हैं? वे आपके परिवार सर्कल में दिखाई नहीं देंगे।",
+  "familyDisconnectedSnackbar": "\"{name}\" से डिस्कनेक्ट किया गया।",
+  "familyNoConnectionsTitle": "अभी तक कोई पारिवारिक कनेक्शन नहीं",
+  "familyNoConnectionsSub": "देखभाल दिनचर्या से जुड़े रहने के लिए परिवार के सदस्यों से जुड़ें।",
+  "familyConnectMemberBtn": "परिवार के सदस्य को जोड़ें",
+  "familyIncomingRequestsHeader": "आए हुए अनुरोध",
+  "familySentRequestsHeader": "भेजे गए अनुरोध",
+  "familyNoIncomingRequests": "कोई नया अनुरोध नहीं है",
+  "familyNoSentRequests": "कोई लंबित अनुरोध नहीं है",
+  "familyAccept": "स्वीकार करें",
+  "familyDecline": "अस्वीकार करें",
+  "familyCancel": "रद्द करें",
+  "familyRequestFrom": "{name} से अनुरोध",
+  "familyRequestTo": "{name} को भेजा गया",
+  "familyProposedRelation": "प्रस्तावित संबंध: {relation}",
+  "familyStatusPending": "लंबित",
+  "familyStatusAccepted": "स्वीकृत",
+  "familyStatusRejected": "अस्वीकृत",
+  "familyStatusCancelled": "रद्द",
+  "familyReciprocalConsentTitle": "पारस्परिक कनेक्शन की पुष्टि करें",
+  "familyReciprocalConsentPrompt": "{name} के साथ अपना संबंध चुनें:",
+  "familyReciprocalConsentNotice": "फैमिली केयर कनेक्शन एक पारस्परिक पारिवारिक संबंध स्थापित करता है। यह मेडिकल रिकॉर्ड्स का एक्सेस नहीं देता है।",
+  "familyConfirmAndConnect": "पुष्टि करें और जुड़ें",
+  "familyRequestAcceptedSuccess": "{name} के साथ सफलतापूर्वक जुड़े!",
+  "familyRequestDeclinedSuccess": "कनेक्शन अनुरोध अस्वीकार कर दिया गया।",
+  "familyRequestCancelledSuccess": "कनेक्शन अनुरोध रद्द कर दिया गया।",
+  "familyFindByUserIdTab": "न्यूरोवेद ID",
+  "familyQrCodeTab": "QR कोड",
+  "familyEnterNurovedIdHint": "न्यूरोवेद ID दर्ज करें (उदा. NV-7890-1234)",
+  "familyFindUserBtn": "खाता खोजें",
+  "familyUserFoundHeader": "खाता मिला",
+  "familySelectRelationPrompt": "इस व्यक्ति के साथ संबंध चुनें:",
+  "familySendConnectionRequest": "कनेक्शन अनुरोध भेजें",
+  "familyRequestSentSuccess": "{name} को कनेक्शन अनुरोध भेजा गया!",
+  "familySelfConnectError": "आप अपने ही खाते में अनुरोध नहीं भेज सकते।",
+  "familyDuplicateRequestError": "इस उपयोगकर्ता के साथ पहले से ही एक अनुरोध लंबित है।",
+  "familyAlreadyConnectedError": "आप पहले से ही इस उपयोगकर्ता से जुड़े हुए हैं।",
+  "familyUserNotFoundError": "इस ID के साथ कोई पंजीकृत उपयोगकर्ता नहीं मिला: {id}",
+  "familyInvalidIdError": "कृपया एक मान्य न्यूरोवेद ID दर्ज करें",
+  "familyMyQrCode": "मेरा फैमिली केयर QR",
+  "familyScanQrCode": "QR कोड स्कैन करें",
+  "familyQrInstructions": "तुरंत जुड़ने के लिए परिवार के सदस्य को यह QR कोड दिखाएं।",
+  "familyCopyIdBtn": "ID कॉपी करें",
+  "familyIdCopiedToast": "न्यूरोवेद ID कॉपी हो गई!",
+  "familyQrScanInstruction": "कनेक्ट करने के लिए फ्रेम के भीतर QR कोड लाएं।",
+  "familyCameraPermissionRequired": "QR कोड स्कैन करने के लिए कैमरे की अनुमति आवश्यक है।",
+  "familyOpenSettings": "सेटिंग्स खोलें",
+  "familyMedicalAccessSeparationNotice": "मेडिकल एक्सेस अलगाव: पारिवारिक कनेक्शन मेडिकल रिकॉर्ड्स का एक्सेस नहीं देता है।",
+  "profileMyNurovedId": "मेरा NuroVed ID",
+  "profileCopyId": "ID कॉपी करें",
+  "profileShareId": "ID शेयर करें",
+  "profileQrShortcut": "QR कोड",
+  "profileIdExplanation": "अपना NuroVed ID परिवार के सदस्यों के साथ साझा करें ताकि वे आपको खोज सकें और फैमिली केयर कनेक्शन अनुरोध भेज सकें।",
+  "profileIdCopiedFeedback": "NuroVed ID क्लिपबोर्ड पर कॉपी हो गया",
+  "profileShareMessage": "NuroVed पर मुझसे जुड़ें! मेरा NuroVed ID {id} है। कनेक्शन अनुरोध भेजने के लिए NuroVed > फैमिली केयर > कनेक्ट खोलें।",
+  "@profileShareMessage": {
+    "description": "Text message for sharing user NuroVed ID",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePrimaryAccountBadge": "प्राथमिक रोगी खाता",
+  "profileSectionPersonal": "व्यक्तिगत जानकारी",
+  "profileSectionFamilyCare": "परिवार और देखभाल",
+  "profileSectionPreferences": "प्राथमिकताएं",
+  "profileSectionAccountSupport": "खाता और सहायता",
+  "profileFamilyConnectionsTile": "फैमिली केयर कनेक्शन्स",
+  "profileFamilyConnectionsSubtitle": "{count} जुड़े हुए सदस्य",
+  "@profileFamilyConnectionsSubtitle": {
+    "description": "Subtitle for family connections tile showing count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCareAccessTile": "केयर एक्सेस",
+  "profileCareAccessSubtitle": "अस्पताल और देखभालकर्ता अनुमतियाँ प्रबंधित करें",
+  "profileEmergencyCardTile": "आपातकालीन मेडिकल कार्ड",
+  "profileEmergencyCardSubtitle": "प्राथमिक उत्तरदाताओं के लिए महत्वपूर्ण स्वास्थ्य विवरण",
+  "profileAppPreferencesTile": "ऐप सेटिंग्स",
+  "profileAppPreferencesSubtitle": "इकाइयां, अनुस्मारक, प्राथमिकताएं",
+  "profileDataPrivacyTile": "डेटा गोपनीयता",
+  "profileDataPrivacySubtitle": "सुरक्षा नियंत्रण और डेटा संप्रभुता",
+  "profileCustomerSupportTile": "सहायता और समर्थन",
+  "profileCustomerSupportSubtitle": "सहायता प्राप्त करें या देखभाल दल से संपर्क करें",
+  "profileReportProblemTile": "समस्या की रिपोर्ट करें",
+  "profileReportProblemSubtitle": "प्रतिक्रिया या समस्या रिपोर्टिंग",
+  "profilePrivacyPolicyTile": "गोपनीयता नीति",
+  "profileTermsTile": "सेवा की शर्तें",
+  "profileLogoutConfirmTitle": "लॉग आउट करें?",
+  "profileLogoutConfirmMessage": "क्या आप वाकई अपने NuroVed खाते से लॉग आउट करना चाहते हैं?",
+  "profileLogoutConfirmButton": "लॉग आउट",
+  "profileLogoutCancelButton": "रद्द करें",
+  "profileEditAction": "प्रोफ़ाइल संपादित करें",
+  "profileInitialsFallback": "P",
+  "profileUnassignedId": "असाइन नहीं किया गया",
+  "familyScannerPermissionDeniedTitle": "कैमरा अनुमति आवश्यक है",
+  "familyScannerPermissionDeniedBody": "अपने परिवार के सदस्य का NuroVed QR कोड स्कैन करने के लिए कैमरा एक्सेस आवश्यक है।",
+  "familyScannerGrantPermission": "अनुमति दें",
+  "familyScannerCameraUnavailable": "इस डिवाइस पर कैमरा पूर्वावलोकन उपलब्ध नहीं है।",
+  "familyInvalidQrError": "अमान्य या अपरिचित NuroVed QR कोड।",
+  "familyUnsupportedQrVersionError": "यह QR कोड संस्करण समर्थित नहीं है। कृपया NuroVed अपडेट करें।",
+  "familySelfConnectionError": "आप अपने स्वयं के खाते से कनेक्ट नहीं हो सकते।",
+  "familyAlreadyConnectedError": "आप इस परिवार के सदस्य से पहले से जुड़े हुए हैं।",
+  "familyRequestAlreadyPendingError": "इस उपयोगकर्ता के साथ एक कनेक्शन अनुरोध पहले से लंबित है।",
+  "familyConnectedAccountBadge": "जुड़ा हुआ खाता"
 }

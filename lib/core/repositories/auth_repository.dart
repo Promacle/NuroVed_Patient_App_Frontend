@@ -1,6 +1,21 @@
 import '../models/user_profile.dart';
 import '../utils/result.dart';
 
+/// Representation of the authentication session lifecycle status.
+enum AuthSessionStatus {
+  /// No authenticated credentials or session present.
+  unauthenticated,
+
+  /// Session has been verified by the backend authentication server.
+  authenticatedVerified,
+
+  /// Valid credentials and identity established locally offline, but unverified by the server.
+  offlineUnverified,
+
+  /// An error occurred during session restoration.
+  restorationError,
+}
+
 /// Abstract contract for authentication and session lifecycle management.
 abstract class AuthRepository {
   /// Stream emitting the current authenticated [UserProfile] on login/logout/update.
@@ -8,6 +23,12 @@ abstract class AuthRepository {
 
   /// Returns the cached active [UserProfile] synchronously, or null if unauthenticated.
   UserProfile? get currentUser;
+
+  /// Current authentication session status.
+  AuthSessionStatus get sessionStatus;
+
+  /// Whether the active session is verified by the backend server.
+  bool get isServerVerified;
 
   /// Authenticates using email and password.
   Future<Result<UserProfile>> signIn({

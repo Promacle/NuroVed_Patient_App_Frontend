@@ -231,4 +231,41 @@ void main() {
       );
     });
   });
+
+  group('AppValidators.isValidUuid & uuid', () {
+    test('accepts valid RFC 4122 lowercase and uppercase UUIDs', () {
+      expect(AppValidators.isValidUuid('550e8400-e29b-41d4-a716-446655440000'), isTrue);
+      expect(AppValidators.isValidUuid('550E8400-E29B-41D4-A716-446655440000'), isTrue);
+      expect(AppValidators.isValidUuid('88214402-1234-4000-8000-000000001111'), isTrue);
+      expect(AppValidators.uuid('550e8400-e29b-41d4-a716-446655440000'), isNull);
+      expect(AppValidators.validateUuid('550E8400-E29B-41D4-A716-446655440000'), isNull);
+    });
+
+    test('accepts whitespace-padded valid UUIDs', () {
+      expect(AppValidators.isValidUuid('   550e8400-e29b-41d4-a716-446655440000   '), isTrue);
+      expect(AppValidators.uuid('   550e8400-e29b-41d4-a716-446655440000   '), isNull);
+    });
+
+    test('rejects null, empty, and whitespace-only values', () {
+      expect(AppValidators.isValidUuid(null), isFalse);
+      expect(AppValidators.isValidUuid(''), isFalse);
+      expect(AppValidators.isValidUuid('   '), isFalse);
+
+      expect(AppValidators.uuid(null), contains('required'));
+      expect(AppValidators.uuid(''), contains('required'));
+      expect(AppValidators.uuid('   '), contains('required'));
+    });
+
+    test('rejects malformed, wrong-length, or non-hex values', () {
+      expect(AppValidators.isValidUuid('not-a-uuid'), isFalse);
+      expect(AppValidators.isValidUuid('550e8400-e29b-41d4-a716-44665544000'), isFalse); // 35 chars
+      expect(AppValidators.isValidUuid('550e8400-e29b-41d4-a716-4466554400000'), isFalse); // 37 chars
+      expect(AppValidators.isValidUuid('550e8400-e29b-41d4-a716-44665544000g'), isFalse); // non-hex 'g'
+      expect(AppValidators.isValidUuid('550e8400_e29b_41d4_a716_446655440000'), isFalse); // underscores
+      expect(AppValidators.isValidUuid('550e8400e29b41d4a716446655440000'), isFalse); // missing hyphens
+
+      expect(AppValidators.uuid('invalid-uuid', 'User ID'), equals('User ID must be a valid UUID'));
+      expect(AppValidators.validateUuid('invalid-uuid', 'Custom Field'), equals('Custom Field must be a valid UUID'));
+    });
+  });
 }

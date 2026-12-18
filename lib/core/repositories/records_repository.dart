@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../models/medical_record.dart';
 import '../utils/platform_file.dart';
 import '../utils/result.dart';
@@ -38,6 +39,9 @@ abstract class RecordsRepository {
     String recordId, {
     Duration expiresIn = const Duration(minutes: 15),
   });
+
+  /// Downloads or retrieves authenticated file bytes for in-app viewing.
+  Future<Result<Uint8List>> getFileBytes(String storagePath);
 
   /// Soft deletes a medical record by ID.
   Future<Result<void>> deleteRecord(String recordId);

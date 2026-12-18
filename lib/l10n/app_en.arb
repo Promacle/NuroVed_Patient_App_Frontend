@@ -39,6 +39,8 @@
   "commonRemove": "Remove",
   "commonAdd": "Add",
   "commonAll": "All",
+  "commonSelectAll": "Select All",
+  "commonDeselectAll": "Deselect All",
   "splashTagline": "Your Health, Your Control",
   "splashGettingStarted": "Getting Started...",
   "splashSkip": "Skip",
@@ -926,6 +928,40 @@
   "premiumContinueButton": "Continue to Premium",
   "premiumPreviewNotice": "Subscriptions are currently in preview mode. In-app checkout is disabled until store release.",
   "premiumPerMonth": "/Month",
+  "premiumCategoryClinical": "Clinical & Records",
+  "premiumCategoryIntelligence": "Intelligence & Nutrition",
+  "premiumCategoryConnected": "Connected Care & Family",
+  "premiumBadgeIncluded": "Included",
+  "premiumBadgeComingSoon": "Coming Soon",
+  "premiumTrustPrivacyTitle": "100% Private & Encrypted",
+  "premiumTrustPrivacySub": "Your medical records are encrypted on-device. Personal health data is never sold or shared.",
+  "premiumTrustCancelTitle": "Cancel Anytime",
+  "premiumTrustCancelSub": "No lock-in or cancellation fees. Easily manage subscriptions in your app store settings.",
+  "premiumFaqSectionTitle": "Frequently Asked Questions",
+  "premiumFaqQ1": "What features are included in NuroVed Premium?",
+  "premiumFaqA1": "Premium gives you access to Family Profiles, Unlimited Document Scanning, AI Health Insights, and Smart Diet Recommendations.",
+  "premiumFaqQ2": "Can I cancel my subscription at any time?",
+  "premiumFaqA2": "Yes, you can cancel at any time via your Google Play or App Store account settings before the renewal date.",
+  "premiumFaqQ3": "Is my health data secure and confidential?",
+  "premiumFaqA3": "Yes, your medical records are encrypted on-device and in transit. Your personal health information is never sold or shared without your explicit consent.",
+  "premiumFaqQ4": "How does billing and renewal work?",
+  "premiumFaqA4": "Subscriptions automatically renew at the chosen frequency (monthly or yearly) unless cancelled at least 24 hours before the period ends.",
+  "premiumRestorePurchases": "Restore Purchases",
+  "premiumRestoring": "Checking subscription status...",
+  "premiumRestoreNoActive": "No active store subscription found for this account.",
+  "premiumRestoreSuccess": "Subscription restored successfully.",
+  "premiumActiveBadge": "Active Premium Member",
+  "premiumActiveRenewalInfo": "Your subscription is currently active ({planName}).",
+  "@premiumActiveRenewalInfo": {
+    "placeholders": {
+      "planName": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumManageSubscription": "Manage Subscription",
+  "premiumFreeTierLabel": "Free",
+  "premiumPaidTierLabel": "Premium",
   "reportProblemEmptyDesc": "Any problems you report on this device will be recorded here for local diagnostic tracking.",
   "reportProblemDeviceRecorded": "Recorded on this device for diagnostic analysis.",
   "customerSupportFaqQ1": "What is NuroVed and how does it work?",
@@ -997,5 +1033,427 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recordsScanDocumentOption": "Scan Document",
+  "recordsScanDocumentSubtitle": "Auto edge-detection, multi-page & PDF export",
+  "recordsUploadFileSubtitle": "Upload PDF or image files (max 10MB)",
+  "recordsDocumentAttached": "Document Attached",
+  "recordsRemoveDocument": "Remove Document",
+  "recordsOptionalDetails": "Additional Details (Optional)",
+  "scannerTitle": "Document Scanner",
+  "scannerCropTitle": "Adjust Perspective & Corners",
+  "scannerCropSubtitle": "Drag corner handles to align document boundaries",
+  "scannerFilterOriginal": "Original",
+  "scannerFilterGrayscale": "Grayscale",
+  "scannerFilterDocument": "Clean Document",
+  "scannerAddPage": "Add Page",
+  "scannerPageCount": "Page {current} of {total}",
+  "@scannerPageCount": {
+    "description": "Page count indicator",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scannerRetake": "Retake",
+  "scannerDeletePage": "Delete Page",
+  "scannerDone": "Save Document",
+  "scannerProcessing": "Processing document...",
+  "scannerExportPdf": "Export as Multi-Page PDF",
+  "scannerExportImage": "Export as Image",
+  "scannerNoCameraError": "Camera is not available on this device",
+  "scannerSinglePageBadge": "1 Page • {size}",
+  "@scannerSinglePageBadge": {
+    "description": "Single page document badge",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerMultiPageBadge": "{count} Pages • {size}",
+  "@scannerMultiPageBadge": {
+    "description": "Multi page document badge",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "intelligenceTitle": "Document Intelligence",
+  "intelligenceAnalyzing": "Analyzing document...",
+  "intelligenceExtractingText": "Extracting text & details...",
+  "intelligenceSuggestedType": "Suggested category: {type}",
+  "@intelligenceSuggestedType": {
+    "description": "Suggested document category",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "intelligenceSwitchType": "Switch",
+  "intelligenceDismiss": "Dismiss",
+  "intelligencePatientMismatch": "Document indicates patient name '{detectedName}'",
+  "@intelligencePatientMismatch": {
+    "description": "Patient name mismatch warning",
+    "placeholders": {
+      "detectedName": {
+        "type": "String"
+      }
+    }
+  },
+  "intelligenceNoTextFound": "No readable text detected in this document",
+  "intelligenceRetry": "Retry Analysis",
+  "intelligenceSkip": "Skip",
+  "intelligenceDoctorLabel": "Doctor / Prescriber",
+  "intelligenceHospitalLabel": "Hospital / Clinic",
+  "intelligenceAutoExtracted": "Auto-extracted",
+  "intelligenceConfidenceHigh": "High confidence",
+  "intelligenceConfidenceMedium": "Medium confidence",
+  "intelligenceConfidenceLow": "Low confidence",
+  "intelligenceReviewedByYou": "Review suggestions below before saving",
+  "scannerUseScanAndAddRecord": "Use Scan & Add Record",
+  "scannerNoPagesError": "At least one scanned page is required",
+  "scannerAddMorePages": "Add More Pages",
+  "recordsAttentionUrgentTitle": "Urgent Attention Indicator Found",
+  "recordsAttentionUrgentSubtitle": "An explicit critical marker or urgent instruction was detected in this document.",
+  "recordsAttentionReviewTitle": "Review Recommended",
+  "recordsAttentionReviewSubtitle": "A supported rule identified an abnormal marker or finding requiring follow-up.",
+  "recordsAttentionNoneTitle": "No Rule-Based Alert Detected",
+  "recordsAttentionNoneSubtitle": "No rule-based alert was found. This does not indicate that the report is normal or that the patient is healthy.",
+  "recordsAttentionDisclaimer": "This document organization aid does not constitute a medical diagnosis. Always consult a qualified medical professional for health interpretation.",
+  "recordsSourceExplanation": "Trigger: {reason}",
+  "@recordsSourceExplanation": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsClinicalResultsTitle": "Clinical & Diagnostic Findings",
+  "recordsLabResultsTab": "Lab Tests",
+  "recordsMedicationsTab": "Medications",
+  "recordsFindingsTab": "Diagnoses & Notes",
+  "recordsLabTestHeader": "Test Name",
+  "recordsLabValueHeader": "Result",
+  "recordsLabRangeHeader": "Reference Range",
+  "recordsMedDosage": "Dosage",
+  "recordsMedFrequency": "Frequency",
+  "recordsMedDuration": "Duration",
+  "recordsMedInstructions": "Instructions",
+  "recordsPatientUhid": "UHID / Patient ID",
+  "recordsDoctorReg": "Reg. No.",
+  "recordsDoctorSpeciality": "Speciality",
+  "recordsProviderContact": "Contact Info",
+  "recordsIssuingDept": "Department",
+  "recordsOrderingDoctor": "Ordering Doctor",
+  "recordsViewDocumentAction": "View Document",
+  "recordsViewerTitle": "Document Preview",
+  "recordsViewerPageIndicator": "Page {current} of {total}",
+  "@recordsViewerPageIndicator": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsViewerPrevPage": "Previous Page",
+  "recordsViewerNextPage": "Next Page",
+  "recordsViewerZoomIn": "Zoom In",
+  "recordsViewerZoomOut": "Zoom Out",
+  "recordsViewerResetZoom": "Reset Zoom",
+  "recordsViewerLoadError": "Failed to load document securely. Please check your network and authorization.",
+  "recordsViewerRetry": "Retry Loading",
+  "recordsViewerUnauthorized": "Access denied. You are not authorized to view this document.",
+  "recordsDuplicateCandidateTitle": "Potential Duplicate Document",
+  "recordsDuplicateCandidateMessage": "A matching document ({details}) is already saved. You may still continue if this is distinct.",
+  "@recordsDuplicateCandidateMessage": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsProvenanceTitle": "Data Provenance & Review",
+  "recordsProvenanceExtracted": "Extracted via OCR",
+  "recordsProvenanceConfirmed": "Confirmed by User",
+  "recordsProvenanceNeedsReview": "Needs Review",
+  "recordsSummaryTitle": "Document Summary",
+  "visitsAttachCountRecords": "{count, plural, =1{Attach 1 Record} other{Attach {count} Records}}",
+  "@visitsAttachCountRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitsAttachNoRecords": "Attach Records",
+  "visitsRemoveAttachment": "Remove record attachment",
+  "visitsRecordsSelectedCount": "{count, plural, =1{1 record selected} other{{count} records selected}}",
+  "@visitsRecordsSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitsAttachedRecordsSection": "Attached Records",
+  "visitsNoRecordsToAttach": "No medical records found to attach.",
+  "visitsSearchRecordsHint": "Search records by title or type...",
+  "visitsDoctorNameOptional": "Doctor Name (Optional)",
+  "visitsHospitalOptional": "Hospital / Clinic (Optional)",
+  "visitsSpecialtyOptional": "Specialty (Optional)",
+  "accessStatusActive": "Active",
+  "accessStatusPending": "Pending Acceptance",
+  "accessStatusRevoked": "Revoked",
+  "accessStatusExpired": "Expired",
+  "accessSharedForPatient": "Shared for {name}",
+  "@accessSharedForPatient": {
+    "description": "Indicates whose clinical data is shared",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessHealthcareProvider": "Healthcare Provider",
+  "accessDelegatedCaregiver": "Delegated Caregiver",
+  "accessEditPermissions": "Edit Permissions",
+  "accessSavePermissions": "Save Permissions",
+  "accessPermissionsUpdated": "Permissions updated successfully",
+  "accessFailedToUpdate": "Failed to update permissions: {error}",
+  "@accessFailedToUpdate": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accessFailedToRevoke": "Failed to revoke access: {error}",
+  "@accessFailedToRevoke": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accessFailedToGrant": "Failed to grant access: {error}",
+  "@accessFailedToGrant": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accessScopeMedicalRecords": "Medical Records",
+  "accessScopeTimeline": "Health Timeline",
+  "accessScopeMedications": "Medications & Routine",
+  "accessScopeProfile": "Basic Profile",
+  "accessAllowed": "Allowed",
+  "accessRestricted": "Restricted",
+  "accessDetailsViewAction": "View Details",
+  "accessPrivacyHeadline": "Your Records Are 100% Private",
+  "accessEmptyStateDesc": "Nobody currently has access to your medical records or health timeline. Only you can view or grant access to your clinical documents.",
+  "accessSecurityShieldBadge": "Row Level Security Protected",
+  "familyCareConnectionTitle": "Family Care Connection",
+  "familyCareConnectionSubtitle": "Connect with family accounts for coordinated care",
+  "familyTabConnections": "Connections",
+  "familyTabRequests": "Requests",
+  "familyTabConnect": "Connect",
+  "familyConnectionsHeader": "My Family Connections",
+  "familyConnectionsSub": "Mutually connected NuroVed accounts",
+  "familyPrimaryAccount": "Primary Account (Self)",
+  "familyConnectedDate": "Connected on {date}",
+  "@familyConnectedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "familyDisconnect": "Disconnect",
+  "familyDisconnectTitle": "Disconnect Family Member?",
+  "familyDisconnectMessage": "Are you sure you want to disconnect from \"{name}\"? You will no longer see them in your family circle.",
+  "@familyDisconnectMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyDisconnectedSnackbar": "Disconnected from \"{name}\".",
+  "@familyDisconnectedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyNoConnectionsTitle": "No Family Connections Yet",
+  "familyNoConnectionsSub": "Connect with your family members to stay updated on care routines.",
+  "familyConnectMemberBtn": "Connect Family Member",
+  "familyIncomingRequestsHeader": "Incoming Requests",
+  "familySentRequestsHeader": "Sent Requests",
+  "familyNoIncomingRequests": "No incoming connection requests",
+  "familyNoSentRequests": "No pending sent requests",
+  "familyAccept": "Accept",
+  "familyDecline": "Decline",
+  "familyCancel": "Cancel",
+  "familyRequestFrom": "Request from {name}",
+  "@familyRequestFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyRequestTo": "Sent to {name}",
+  "@familyRequestTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyProposedRelation": "Proposed Relation: {relation}",
+  "@familyProposedRelation": {
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "familyStatusPending": "Pending",
+  "familyStatusAccepted": "Accepted",
+  "familyStatusRejected": "Declined",
+  "familyStatusCancelled": "Cancelled",
+  "familyReciprocalConsentTitle": "Confirm Mutual Connection",
+  "familyReciprocalConsentPrompt": "Select your relationship to {name}:",
+  "@familyReciprocalConsentPrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyReciprocalConsentNotice": "A Family Care Connection establishes a mutual family relationship. It does NOT grant access to anyone's medical records or health timeline.",
+  "familyConfirmAndConnect": "Confirm & Connect",
+  "familyRequestAcceptedSuccess": "Connected with {name} successfully!",
+  "@familyRequestAcceptedSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyRequestDeclinedSuccess": "Connection request declined.",
+  "familyRequestCancelledSuccess": "Connection request cancelled.",
+  "familyFindByUserIdTab": "NuroVed ID",
+  "familyQrCodeTab": "QR Code",
+  "familyEnterNurovedIdHint": "Enter NuroVed ID (e.g. NV-7890-1234)",
+  "familyFindUserBtn": "Find Account",
+  "familyUserFoundHeader": "Account Found",
+  "familySelectRelationPrompt": "Select relationship to this person:",
+  "familySendConnectionRequest": "Send Connection Request",
+  "familyRequestSentSuccess": "Connection request sent to {name}!",
+  "@familyRequestSentSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familySelfConnectError": "You cannot send a connection request to your own account.",
+  "familyDuplicateRequestError": "A connection request is already pending with this user.",
+  "familyAlreadyConnectedError": "You are already connected with this user.",
+  "familyUserNotFoundError": "No registered NuroVed user found with ID: {id}",
+  "@familyUserNotFoundError": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "familyInvalidIdError": "Please enter a valid NuroVed ID (e.g. NV-XXXX-XXXX)",
+  "familyMyQrCode": "My Family Care QR",
+  "familyScanQrCode": "Scan QR Code",
+  "familyQrInstructions": "Show this QR code to a family member to connect instantly.",
+  "familyCopyIdBtn": "Copy NuroVed ID",
+  "familyIdCopiedToast": "NuroVed ID copied to clipboard!",
+  "familyQrScanInstruction": "Align the family care QR code within the frame to connect.",
+  "familyCameraPermissionRequired": "Camera access is required to scan QR codes.",
+  "familyOpenSettings": "Open Settings",
+  "familyMedicalAccessSeparationNotice": "Medical Access Separation: Family connection does not grant access to medical records. Access must be granted separately under Care Access.",
+  "profileMyNurovedId": "My NuroVed ID",
+  "profileCopyId": "Copy ID",
+  "profileShareId": "Share ID",
+  "profileQrShortcut": "QR Code",
+  "profileIdExplanation": "Share your NuroVed ID with family members so they can find you and send a Family Care Connection request.",
+  "profileIdCopiedFeedback": "NuroVed ID copied to clipboard",
+  "profileShareMessage": "Connect with me on NuroVed! My NuroVed ID is {id}. Open NuroVed > Family Care > Connect to send a connection request.",
+  "@profileShareMessage": {
+    "description": "Text message for sharing user NuroVed ID",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePrimaryAccountBadge": "Primary Patient Account",
+  "profileSectionPersonal": "Personal Information",
+  "profileSectionFamilyCare": "Family & Care",
+  "profileSectionPreferences": "Preferences",
+  "profileSectionAccountSupport": "Account & Support",
+  "profileFamilyConnectionsTile": "Family Care Connections",
+  "profileFamilyConnectionsSubtitle": "{count} connected members",
+  "@profileFamilyConnectionsSubtitle": {
+    "description": "Subtitle for family connections tile showing count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCareAccessTile": "Care Access",
+  "profileCareAccessSubtitle": "Manage hospital & caregiver permissions",
+  "profileEmergencyCardTile": "Emergency Medical Card",
+  "profileEmergencyCardSubtitle": "Critical health details for first responders",
+  "profileAppPreferencesTile": "App Settings",
+  "profileAppPreferencesSubtitle": "Units, reminders, preferences",
+  "profileDataPrivacyTile": "Data Privacy",
+  "profileDataPrivacySubtitle": "Security controls & data sovereignty",
+  "profileCustomerSupportTile": "Help & Support",
+  "profileCustomerSupportSubtitle": "Get assistance or contact care team",
+  "profileReportProblemTile": "Report a Problem",
+  "profileReportProblemSubtitle": "Feedback or issue reporting",
+  "profilePrivacyPolicyTile": "Privacy Policy",
+  "profileTermsTile": "Terms of Service",
+  "profileLogoutConfirmTitle": "Log Out?",
+  "profileLogoutConfirmMessage": "Are you sure you want to log out of your NuroVed account?",
+  "profileLogoutConfirmButton": "Log Out",
+  "profileLogoutCancelButton": "Cancel",
+  "profileEditAction": "Edit Profile",
+  "profileInitialsFallback": "P",
+  "profileUnassignedId": "Not assigned",
+  "familyScannerPermissionDeniedTitle": "Camera Permission Required",
+  "familyScannerPermissionDeniedBody": "Camera access is needed to scan your family member's NuroVed QR code.",
+  "familyScannerGrantPermission": "Grant Permission",
+  "familyScannerCameraUnavailable": "Camera preview is unavailable on this device.",
+  "familyInvalidQrError": "Invalid or unrecognized NuroVed QR code.",
+  "familyUnsupportedQrVersionError": "This QR code version is not supported. Please update NuroVed.",
+  "familySelfConnectionError": "You cannot connect with your own account.",
+  "familyAlreadyConnectedError": "You are already connected with this family member.",
+  "familyRequestAlreadyPendingError": "A connection request is already pending with this user.",
+  "familyConnectedAccountBadge": "Connected Account"
 }

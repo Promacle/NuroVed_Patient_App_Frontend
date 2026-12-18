@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nuroved_patient/core/localization/app_localizations_extension.dart';
 import 'package:nuroved_patient/core/theme/app_colors.dart';
+import 'package:nuroved_patient/core/utils/app_logger.dart';
 import 'package:nuroved_patient/core/utils/platform_file.dart';
 
 import '../controllers/family_controller.dart';
@@ -32,10 +33,34 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
 
   Future<void> _pickImage() async {
     final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      final platformFile = await AppPlatformFile.fromXFile(image);
-      setState(() => _selectedImage = platformFile);
+    try {
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        imageQuality: 85,
+      );
+      if (image != null) {
+        final platformFile = await AppPlatformFile.fromXFile(image);
+        final validationResult = _controller.validateFamilyPhoto(platformFile);
+        validationResult.when(
+          success: (validFile) {
+            setState(() => _selectedImage = validFile);
+          },
+          failure: (failure) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(failure.message),
+                  backgroundColor: Colors.redAccent,
+                ),
+              );
+            }
+          },
+        );
+      }
+    } catch (e) {
+      AppLogger.error('Error picking family member image', e);
     }
   }
 
@@ -221,7 +246,12 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(25),
             child: _selectedImage?.bytes != null
-                ? Image.memory(_selectedImage!.bytes!, fit: BoxFit.cover)
+                ? Image.memory(
+                    _selectedImage!.bytes!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        Icon(Icons.person, size: 50, color: Colors.grey.shade400),
+                  )
                 : Icon(Icons.person, size: 50, color: Colors.grey.shade400),
           ),
         ),

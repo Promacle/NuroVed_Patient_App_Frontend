@@ -160,6 +160,19 @@ class DataPrivacyScreen extends StatelessWidget {
       return;
     }
 
+    if (authController.isPasswordResetCooldownActive) {
+      final remaining = authController.passwordResetCooldownRemaining.inSeconds;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Please wait $remaining ${remaining == 1 ? "second" : "seconds"} before requesting another password reset.',
+          ),
+          backgroundColor: const Color(0xFFE11D48),
+        ),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.dataPrivacySendingReset)),
     );

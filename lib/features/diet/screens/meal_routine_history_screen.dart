@@ -19,6 +19,14 @@ class _MealRoutineHistoryScreenState extends State<MealRoutineHistoryScreen> {
   int _expandedDayIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    if (_dietController.savedDietPlan == null) {
+      _dietController.loadPersistedPlan();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: true,

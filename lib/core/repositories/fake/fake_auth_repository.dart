@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../config/app_config.dart';
 import '../../errors/failures.dart';
 import '../../models/user_profile.dart';
 import '../../utils/result.dart';
@@ -27,6 +28,11 @@ class FakeAuthRepository implements AuthRepository {
   final Map<String, Map<String, dynamic>> _registeredAccounts = {};
 
   FakeAuthRepository({UserProfile? initialUser}) {
+    if (AppConfig.isReleaseMode) {
+      throw StateError(
+        'FakeAuthRepository is prohibited in release mode.',
+      );
+    }
     final defaultUser =
         initialUser ??
         UserProfile(
@@ -62,10 +68,21 @@ class FakeAuthRepository implements AuthRepository {
   UserProfile? get currentUser => _currentUser;
 
   @override
+  AuthSessionStatus get sessionStatus => _currentUser != null
+      ? AuthSessionStatus.authenticatedVerified
+      : AuthSessionStatus.unauthenticated;
+
+  @override
+  bool get isServerVerified => _currentUser != null;
+
+  int signInCallCount = 0;
+
+  @override
   Future<Result<UserProfile>> signIn({
     required String email,
     required String password,
   }) async {
+    signInCallCount++;
     if (shouldFail) {
       return Result.failure(
         customFailure ??
@@ -228,8 +245,11 @@ class FakeAuthRepository implements AuthRepository {
     return const Result.success(null);
   }
 
+  int resetPasswordCallCount = 0;
+
   @override
   Future<Result<void>> resetPassword(String email) async {
+    resetPasswordCallCount++;
     if (shouldFail) {
       return Result.failure(
         customFailure ??

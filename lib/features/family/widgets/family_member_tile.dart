@@ -119,9 +119,19 @@ class FamilyMemberTile extends StatelessWidget {
     final dynamic imageFile = member['imageFile'];
     Widget? avatarImage;
     if (imageFile is AppPlatformFile && imageFile.bytes != null) {
-      avatarImage = Image.memory(imageFile.bytes!, fit: BoxFit.cover);
+      avatarImage = Image.memory(
+        imageFile.bytes!,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) =>
+            const Icon(Icons.person, color: Color(0xFF7CB9A8), size: 30),
+      );
     } else if (imageFile is Uint8List) {
-      avatarImage = Image.memory(imageFile, fit: BoxFit.cover);
+      avatarImage = Image.memory(
+        imageFile,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) =>
+            const Icon(Icons.person, color: Color(0xFF7CB9A8), size: 30),
+      );
     }
 
     return Container(

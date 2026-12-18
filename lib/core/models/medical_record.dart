@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../services/intelligence/clinical_extraction_models.dart';
 import '../utils/date_parser.dart';
 import '../utils/uuid_generator.dart';
 
@@ -21,6 +22,11 @@ class MedicalRecord {
   final int? fileSize;
   final String?
   fileUrl; // Cached short-lived signed URL (never a public URL or local path)
+  final ExtractedDocumentData? extractedData;
+  final String extractionStatus;
+  final String? fileHash;
+  final String? linkedVisitId;
+  final String timelineStatus; // 'pending', 'synced', 'needs_date_review', 'skipped_no_encounter', 'failed'
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
@@ -41,6 +47,11 @@ class MedicalRecord {
     this.mimeType,
     this.fileSize,
     this.fileUrl,
+    this.extractedData,
+    this.extractionStatus = 'completed',
+    this.fileHash,
+    this.linkedVisitId,
+    this.timelineStatus = 'pending',
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
@@ -48,8 +59,34 @@ class MedicalRecord {
 
   bool get isDeleted => deletedAt != null;
 
+  /// Effective clinical date priority: encounter > prescription > report > result > admission.
+  /// Strictly avoids upload timestamp fallback.
+  DateTime? get effectiveMedicalDate =>
+      extractedData?.effectiveMedicalDate ?? DateParser.parse(date);
+
+  /// Whether a trustworthy medical encounter/report date was detected.
+  bool get hasVerifiedMedicalDate =>
+      effectiveMedicalDate != null && !isDateAmbiguous;
+
+  /// Confidently extracted medical document report date, if detected.
+  DateTime? get documentDate => extractedData?.reportDate;
+
+  /// Whether the date found on the document is ambiguous (e.g. 03/09/2025 without day/month hint).
+  bool get isDateAmbiguous => extractedData?.isDateAmbiguous ?? false;
+
+  /// The raw date string as printed on the original document.
+  String? get rawDocumentDateText => extractedData?.rawReportDateText;
+
+  /// Safe date for grouping/sorting with explicit precedence:
+  /// 1. Confirmed clinical document date
+  /// 2. User-entered date
+  /// 3. Upload timestamp (createdAt)
   DateTime get safeRecordDate {
-    return DateParser.parse(date) ?? createdAt ?? DateTime.now();
+    return effectiveMedicalDate ??
+        documentDate ??
+        DateParser.parse(date) ??
+        createdAt ??
+        DateTime.now();
   }
 
   MedicalRecord copyWith({
@@ -68,6 +105,11 @@ class MedicalRecord {
     String? mimeType,
     int? fileSize,
     String? fileUrl,
+    ExtractedDocumentData? extractedData,
+    String? extractionStatus,
+    String? fileHash,
+    String? linkedVisitId,
+    String? timelineStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? deletedAt,
@@ -88,6 +130,11 @@ class MedicalRecord {
       mimeType: mimeType ?? this.mimeType,
       fileSize: fileSize ?? this.fileSize,
       fileUrl: fileUrl ?? this.fileUrl,
+      extractedData: extractedData ?? this.extractedData,
+      extractionStatus: extractionStatus ?? this.extractionStatus,
+      fileHash: fileHash ?? this.fileHash,
+      linkedVisitId: linkedVisitId ?? this.linkedVisitId,
+      timelineStatus: timelineStatus ?? this.timelineStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -111,6 +158,11 @@ class MedicalRecord {
       'mime_type': mimeType,
       'file_size': fileSize,
       'file_url': fileUrl,
+      'extracted_data': extractedData?.toMap(),
+      'extraction_status': extractionStatus,
+      'file_hash': fileHash,
+      'linked_visit_id': linkedVisitId,
+      'timeline_status': timelineStatus,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'deleted_at': deletedAt?.toIso8601String(),
@@ -118,6 +170,15 @@ class MedicalRecord {
   }
 
   factory MedicalRecord.fromMap(Map<String, dynamic> map) {
+    ExtractedDocumentData? parsedExtracted;
+    if (map['extracted_data'] != null && map['extracted_data'] is Map) {
+      try {
+        parsedExtracted = ExtractedDocumentData.fromMap(
+          Map<String, dynamic>.from(map['extracted_data'] as Map),
+        );
+      } catch (_) {}
+    }
+
     return MedicalRecord(
       id: map['id']?.toString() ?? UuidGenerator.v4(),
       userId: (map['user_id'] ?? map['userId'])?.toString() ?? '',
@@ -140,6 +201,16 @@ class MedicalRecord {
           ? map['file_size'] as int
           : (map['fileSize'] is int ? map['fileSize'] as int : null),
       fileUrl: (map['file_url'] ?? map['fileUrl'])?.toString(),
+      extractedData: parsedExtracted,
+      extractionStatus:
+          map['extraction_status']?.toString() ??
+          parsedExtracted?.extractionStatus ??
+          'completed',
+      fileHash: map['file_hash']?.toString(),
+      linkedVisitId: (map['linked_visit_id'] ?? map['linkedVisitId'])?.toString(),
+      timelineStatus:
+          (map['timeline_status'] ?? map['timelineStatus'])?.toString() ??
+          'pending',
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
           : null,

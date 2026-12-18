@@ -1,12 +1,56 @@
+import 'dart:typed_data';
 import '../../errors/failures.dart';
 import '../../models/medical_record.dart';
 import '../../utils/platform_file.dart';
 import '../../utils/result.dart';
 import '../../utils/uuid_generator.dart';
+import '../../utils/validators.dart';
 import '../records_repository.dart';
 
 /// In-memory fake implementation of [RecordsRepository] for unit and widget tests.
 class FakeRecordsRepository implements RecordsRepository {
+  static List<MedicalRecord> get defaultTestRecords => [
+    MedicalRecord(
+      id: 'rec-test-1',
+      userId: 'test-user-uuid-1',
+      subjectId: 'test-user-uuid-1',
+      recordType: 'Prescription',
+      title: 'Dr. Priya Mehta - Prescription',
+      description: 'Prescription for Asthma and general health management',
+      date: '10/01/2026',
+      doctorName: 'Dr. Priya Mehta',
+      hospitalName: 'Apollo Hospitals',
+      profileName: 'Self',
+      createdAt: DateTime(2026, 1, 10),
+    ),
+    MedicalRecord(
+      id: 'rec-test-2',
+      userId: 'test-user-uuid-1',
+      subjectId: 'test-user-uuid-1',
+      recordType: 'Lab Report',
+      title: 'Complete Blood Count (CBC)',
+      description: 'Routine annual health checkup lab panel',
+      date: '08/01/2026',
+      doctorName: 'Dr. Amit Shah',
+      hospitalName: 'Apollo Diagnostic Lab',
+      profileName: 'Self',
+      createdAt: DateTime(2026, 1, 8),
+    ),
+    MedicalRecord(
+      id: 'rec-test-3',
+      userId: 'test-user-uuid-1',
+      subjectId: 'family-member-uuid-1',
+      recordType: 'Prescription',
+      title: 'Dr. Priya Mehta - Dental Prescription',
+      description: 'Dental cleaning and antibiotic prescription',
+      date: '05/01/2026',
+      doctorName: 'Dr. Priya Mehta',
+      hospitalName: 'Apollo Dental Care',
+      profileName: 'Sunita Patel',
+      createdAt: DateTime(2026, 1, 5),
+    ),
+  ];
+
   final List<MedicalRecord> _records = [];
   final Map<String, List<int>> _storageObjects = {}; // storagePath -> bytes
 
@@ -64,15 +108,43 @@ class FakeRecordsRepository implements RecordsRepository {
     }
 
     // Validate path segments against path traversal
-    if (ownerId.contains('/') ||
+    final lowerOwner = ownerId.toLowerCase();
+    final lowerSubject = subjectId.toLowerCase();
+    final lowerRecord = recordId.toLowerCase();
+
+    if (ownerId.trim().isEmpty ||
+        subjectId.trim().isEmpty ||
+        recordId.trim().isEmpty ||
+        ownerId.contains('/') ||
         ownerId.contains(r'\') ||
         ownerId.contains('..') ||
+        ownerId.contains('?') ||
+        ownerId.contains('#') ||
+        ownerId.contains('&') ||
+        ownerId.contains('%') ||
+        lowerOwner.contains('%2e') ||
+        lowerOwner.contains('%2f') ||
+        lowerOwner.contains('%5c') ||
         subjectId.contains('/') ||
         subjectId.contains(r'\') ||
         subjectId.contains('..') ||
+        subjectId.contains('?') ||
+        subjectId.contains('#') ||
+        subjectId.contains('&') ||
+        subjectId.contains('%') ||
+        lowerSubject.contains('%2e') ||
+        lowerSubject.contains('%2f') ||
+        lowerSubject.contains('%5c') ||
         recordId.contains('/') ||
         recordId.contains(r'\') ||
-        recordId.contains('..')) {
+        recordId.contains('..') ||
+        recordId.contains('?') ||
+        recordId.contains('#') ||
+        recordId.contains('&') ||
+        recordId.contains('%') ||
+        lowerRecord.contains('%2e') ||
+        lowerRecord.contains('%2f') ||
+        lowerRecord.contains('%5c')) {
       return const Result.failure(
         ValidationFailure(
           message: 'Invalid path segments: path traversal detected',
@@ -81,7 +153,18 @@ class FakeRecordsRepository implements RecordsRepository {
     }
 
     // Storage path follows Phase 3 schema convention: {owner_id}/{subject_id}/{record_id}/{filename}
-    final storagePath = '$ownerId/$subjectId/$recordId/${file.sanitizedName}';
+    final sanitizedFileName = file.sanitizedName;
+    final storagePath = '$ownerId/$subjectId/$recordId/$sanitizedFileName';
+
+    final pathValidationError = AppValidators.validateStoragePath(storagePath);
+    if (pathValidationError != null) {
+      return Result.failure(
+        ValidationFailure(
+          message: 'Invalid storage path: $pathValidationError',
+        ),
+      );
+    }
+
     _storageObjects[storagePath] = file.bytes ?? [];
 
     return Result.success(storagePath);
@@ -89,6 +172,12 @@ class FakeRecordsRepository implements RecordsRepository {
 
   @override
   Future<Result<void>> deleteStorageFile(String storagePath) async {
+    final validationError = AppValidators.validateStoragePath(storagePath);
+    if (validationError != null) {
+      return Result.failure(
+        ValidationFailure(message: 'Invalid storage path: $validationError'),
+      );
+    }
     _storageObjects.remove(storagePath);
     return const Result.success(null);
   }
@@ -136,10 +225,37 @@ class FakeRecordsRepository implements RecordsRepository {
     if (searchQuery != null && searchQuery.trim().isNotEmpty) {
       final q = searchQuery.trim().toLowerCase();
       list = list.where((r) {
-        return r.title.toLowerCase().contains(q) ||
+        final baseMatches =
+            r.title.toLowerCase().contains(q) ||
             (r.doctorName?.toLowerCase().contains(q) ?? false) ||
             (r.hospitalName?.toLowerCase().contains(q) ?? false) ||
-            (r.description?.toLowerCase().contains(q) ?? false);
+            (r.description?.toLowerCase().contains(q) ?? false) ||
+            r.recordType.toLowerCase().contains(q) ||
+            r.profileName.toLowerCase().contains(q);
+
+        if (baseMatches) return true;
+
+        // Clinical search across extracted data
+        final ext = r.extractedData;
+        if (ext != null) {
+          if (ext.patientName?.toLowerCase().contains(q) ?? false) return true;
+          if (ext.patientUhid?.toLowerCase().contains(q) ?? false) return true;
+          if (ext.providerName?.toLowerCase().contains(q) ?? false) return true;
+          if (ext.doctorName?.toLowerCase().contains(q) ?? false) return true;
+          if (ext.doctorSpeciality?.toLowerCase().contains(q) ?? false) {
+            return true;
+          }
+          for (final l in ext.labResults) {
+            if (l.testName.toLowerCase().contains(q)) return true;
+          }
+          for (final m in ext.medications) {
+            if (m.name.toLowerCase().contains(q)) return true;
+          }
+          for (final f in ext.findings) {
+            if (f.text.toLowerCase().contains(q)) return true;
+          }
+        }
+        return false;
       }).toList();
     }
 
@@ -203,7 +319,11 @@ class FakeRecordsRepository implements RecordsRepository {
         ServerFailure(message: 'Medical record not found'),
       );
     }
-    final updated = record.copyWith(updatedAt: DateTime.now());
+    final existing = _records[index];
+    final updated = record.copyWith(
+      updatedAt: DateTime.now(),
+      deletedAt: record.deletedAt ?? existing.deletedAt,
+    );
     _records[index] = updated;
     return Result.success(updated);
   }
@@ -218,10 +338,34 @@ class FakeRecordsRepository implements RecordsRepository {
         ServerFailure(message: 'Failed to generate signed URL'),
       );
     }
+
+    final trimmedId = recordId.trim();
+    if (trimmedId.isEmpty) {
+      return const Result.failure(
+        ValidationFailure(message: 'Medical record identifier cannot be empty'),
+      );
+    }
+
+    final lowerId = trimmedId.toLowerCase();
+    if (trimmedId.contains('..') ||
+        lowerId.contains('%2e') ||
+        lowerId.contains('%2f') ||
+        lowerId.contains('%5c') ||
+        trimmedId.contains(r'\') ||
+        trimmedId.contains('?') ||
+        trimmedId.contains('#') ||
+        trimmedId.contains('&')) {
+      return const Result.failure(
+        ValidationFailure(
+          message: 'Invalid medical record identifier: path traversal detected',
+        ),
+      );
+    }
+
     final record = _records
         .where(
           (r) =>
-              (r.id == recordId || r.storagePath == recordId) && !r.isDeleted,
+              (r.id == trimmedId || r.storagePath == trimmedId) && !r.isDeleted,
         )
         .firstOrNull;
     if (record == null) {
@@ -235,10 +379,61 @@ class FakeRecordsRepository implements RecordsRepository {
       );
     }
 
+    final pathValidationError = AppValidators.validateStoragePath(
+      record.storagePath,
+    );
+    if (pathValidationError != null) {
+      return Result.failure(
+        ValidationFailure(
+          message: 'Invalid storage path: $pathValidationError',
+        ),
+      );
+    }
+
+    const bucket = 'medical-records';
+    final bucketValidationError = AppValidators.validateStorageBucketName(
+      bucket,
+    );
+    if (bucketValidationError != null) {
+      return Result.failure(
+        ValidationFailure(
+          message: 'Invalid storage bucket: $bucketValidationError',
+        ),
+      );
+    }
+
+    // Safely encode path segments while preserving path separators
+    final encodedPath = record.storagePath!
+        .split('/')
+        .map(Uri.encodeComponent)
+        .join('/');
+
     // In a live environment, this calls authorize_medical_file_access RPC then creates signed URL
     final signedUrl =
-        'https://fake.supabase.co/storage/v1/object/sign/medical-records/${record.storagePath}?token=fake_signed_${UuidGenerator.v4().substring(0, 8)}&expires=${expiresIn.inSeconds}';
+        'https://fake.supabase.co/storage/v1/object/sign/$bucket/$encodedPath?token=fake_signed_${UuidGenerator.v4().substring(0, 8)}&expires=${expiresIn.inSeconds}';
     return Result.success(signedUrl);
+  }
+
+  @override
+  Future<Result<Uint8List>> getFileBytes(String storagePath) async {
+    final validationError = AppValidators.validateStoragePath(storagePath);
+    if (validationError != null) {
+      return Result.failure(
+        ValidationFailure(message: 'Invalid storage path: $validationError'),
+      );
+    }
+    if (shouldFail) {
+      return const Result.failure(
+        ServerFailure(message: 'Storage retrieval failed: network error'),
+      );
+    }
+    final bytes = _storageObjects[storagePath];
+    if (bytes == null) {
+      return const Result.failure(
+        ServerFailure(message: 'Storage file not found'),
+      );
+    }
+    return Result.success(Uint8List.fromList(bytes));
   }
 
   @override

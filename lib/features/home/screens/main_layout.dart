@@ -42,7 +42,18 @@ class _MainLayoutState extends State<MainLayout> {
       onGenerateRoute: (settings) {
         // If it's the root of the tab, show the main feature page
         if (settings.name == '/' || settings.name == null) {
-          return MaterialPageRoute(builder: (_) => rootPage);
+          return MaterialPageRoute(
+            builder: (_) => index == 2
+                ? ListenableBuilder(
+                    listenable: _homeController,
+                    builder: (context, _) {
+                      return _homeController.currentIndex == 2
+                          ? const FoodScannerScreen()
+                          : const SizedBox.shrink();
+                    },
+                  )
+                : rootPage,
+          );
         }
         // Otherwise, use our central AppRouter for sub-pages
         return AppRouter.generateRoute(settings);

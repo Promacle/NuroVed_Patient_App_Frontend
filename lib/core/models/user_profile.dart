@@ -18,6 +18,7 @@ class UserProfile {
   final String? photoUrl;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final bool isServerVerified;
 
   const UserProfile({
     required this.id,
@@ -34,7 +35,20 @@ class UserProfile {
     this.photoUrl,
     this.createdAt,
     this.updatedAt,
+    this.isServerVerified = true,
   });
+
+  /// Formatted unique public NuroVed User ID (e.g. NV-7890-1234).
+  String get nurovedId {
+    final clean = id.replaceAll('-', '').toUpperCase();
+    if (clean.length >= 8) {
+      return 'NV-${clean.substring(0, 4)}-${clean.substring(4, 8)}';
+    }
+    return 'NV-${clean.padRight(8, '0')}';
+  }
+
+  /// Whether this profile is empty or uninitialized.
+  bool get isEmpty => name.isEmpty || name == 'Not provided';
 
   /// Factory creating an empty, unauthenticated patient profile.
   factory UserProfile.empty() {
@@ -52,6 +66,7 @@ class UserProfile {
       chronicConditions: const [],
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
+      isServerVerified: false,
     );
   }
 
@@ -70,6 +85,7 @@ class UserProfile {
     String? photoUrl,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? isServerVerified,
   }) {
     return UserProfile(
       id: id ?? this.id,
@@ -86,6 +102,7 @@ class UserProfile {
       photoUrl: photoUrl ?? this.photoUrl,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      isServerVerified: isServerVerified ?? this.isServerVerified,
     );
   }
 
@@ -105,6 +122,7 @@ class UserProfile {
       'photo_url': photoUrl,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
+      'is_server_verified': isServerVerified,
     };
   }
 
@@ -140,6 +158,7 @@ class UserProfile {
       updatedAt: map['updated_at'] != null
           ? DateTime.tryParse(map['updated_at'].toString())
           : null,
+      isServerVerified: map['is_server_verified'] as bool? ?? true,
     );
   }
 

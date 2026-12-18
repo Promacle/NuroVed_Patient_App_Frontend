@@ -3,23 +3,45 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/errors/failures.dart';
 import '../../../core/models/care_access_grant.dart';
+import '../../../core/models/family_connection_request.dart';
 import '../../../core/models/family_member.dart';
+import '../../../core/models/user_public_profile.dart';
 import '../../../core/models/user_profile.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/repositories/fake/fake_profile_repository.dart';
 import '../../../core/repositories/profile_repository.dart';
+import '../../../core/repositories/supabase/supabase_profile_repository.dart';
+import '../../../core/services/storage/secure_profile_storage.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/utils/binary_file_validator.dart';
 import '../../../core/utils/platform_file.dart';
 import '../../../core/utils/result.dart';
 import '../../../core/utils/validators.dart';
+import '../../diet/controllers/diet_controller.dart';
 import '../screens/edit_profile_screen.dart';
 
 class ProfileController extends ChangeNotifier {
   // Singleton pattern with dependency injection and testing reset support
   static ProfileController _instance = ProfileController._internal();
 
-  factory ProfileController({ProfileRepository? repository}) {
+  factory ProfileController({
+    ProfileRepository? repository,
+    SecureProfileStorage? secureStorage,
+    UserProfile? initialProfile,
+    List<FamilyMember>? initialFamily,
+  }) {
     if (repository != null) {
       _instance._repository = repository;
+    }
+    if (secureStorage != null) {
+      _instance._secureStorage = secureStorage;
+    }
+    if (initialProfile != null && _instance._profile.isEmpty) {
+      _instance._profile = initialProfile;
+      _instance._activeSubjectId = initialProfile.id;
+    }
+    if (initialFamily != null && _instance._familyMemberList.isEmpty) {
+      _instance._familyMemberList.addAll(initialFamily);
     }
     return _instance;
   }
@@ -28,6 +50,7 @@ class ProfileController extends ChangeNotifier {
 
   static void resetForTesting({
     ProfileRepository? repository,
+    SecureProfileStorage? secureStorage,
     UserProfile? initialProfile,
     List<FamilyMember>? initialFamily,
     CareAccessGrant? initialCaregiver,
@@ -36,19 +59,26 @@ class ProfileController extends ChangeNotifier {
     _instance = ProfileController._internal(
       repository:
           repository ??
-          FakeProfileRepository(
-            initialProfile: initialProfile,
-            initialFamily: initialFamily,
-            initialCaregiver: initialCaregiver,
-          ),
+          (AppConfig.isReleaseMode
+              ? SupabaseProfileRepository()
+              : FakeProfileRepository(
+                  initialProfile: initialProfile,
+                  initialFamily: initialFamily,
+                  initialCaregiver: initialCaregiver,
+                )),
+      secureStorage: secureStorage,
       initialProfile: initialProfile,
       initialFamily: initialFamily,
+      initialCaregiver: initialCaregiver,
     );
   }
 
   ProfileRepository _repository;
+  SecureProfileStorage _secureStorage;
   UserProfile _profile;
   final List<FamilyMember> _familyMemberList = [];
+  final List<FamilyConnectionRequest> _incomingRequests = [];
+  final List<FamilyConnectionRequest> _outgoingRequests = [];
   CareAccessGrant? _caregiverGrant;
   AppPlatformFile? _selectedImage;
 
@@ -61,20 +91,43 @@ class ProfileController extends ChangeNotifier {
 
   ProfileController._internal({
     ProfileRepository? repository,
+    SecureProfileStorage? secureStorage,
     UserProfile? initialProfile,
     List<FamilyMember>? initialFamily,
-  }) : _repository = repository ?? FakeProfileRepository(),
-       _profile = initialProfile ?? UserProfile.empty() {
+    CareAccessGrant? initialCaregiver,
+  })  : _repository = repository ??
+            (AppConfig.isReleaseMode
+                ? SupabaseProfileRepository()
+                : (AppConfig.isDevMocksEnabled
+                    ? FakeProfileRepository(
+                        initialProfile: initialProfile,
+                        initialFamily: initialFamily,
+                        initialCaregiver: initialCaregiver,
+                      )
+                    : FakeProfileRepository(
+                        initialProfile: initialProfile ?? UserProfile.empty(),
+                        initialFamily: initialFamily ?? const [],
+                        initialCaregiver: initialCaregiver,
+                      ))),
+        _secureStorage = secureStorage ?? SecureProfileStorage(),
+        _profile = initialProfile ?? UserProfile.empty() {
     _activeSubjectId = _profile.id;
     if (initialFamily != null) {
       _familyMemberList.addAll(initialFamily);
     }
+    _caregiverGrant = initialCaregiver;
   }
 
   // Getters
   UserProfile get profile => _profile;
   List<FamilyMember> get familyMembersList =>
       List.unmodifiable(_familyMemberList);
+  List<FamilyConnectionRequest> get incomingRequests =>
+      List.unmodifiable(_incomingRequests);
+  List<FamilyConnectionRequest> get outgoingRequests =>
+      List.unmodifiable(_outgoingRequests);
+  int get pendingIncomingRequestsCount =>
+      _incomingRequests.where((r) => r.status == ConnectionRequestStatus.pending).length;
   CareAccessGrant? get caregiverGrant => _caregiverGrant;
   String get activeSubjectId => _activeSubjectId;
   bool get isLoading => _isLoading;
@@ -179,6 +232,7 @@ class ProfileController extends ChangeNotifier {
     _activeSubjectId = subjectId;
     AppLogger.info('Switched active health subject to ID: $subjectId');
     _persistActiveSubject(subjectId);
+    DietController.instance.setSubject(subjectId, userId: _profile.id);
     notifyListeners();
   }
 
@@ -201,15 +255,18 @@ class ProfileController extends ChangeNotifier {
 
   // --- DATA LOADING & PERSISTENCE ---
 
-  Future<void> loadProfile() async {
+  Future<void> loadProfile([String? authenticatedUserId]) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
-    // 1. Load cached profile if available
-    await _loadFromCache();
+    // 1. Cleanup any legacy plaintext keys from previous application releases
+    await _secureStorage.cleanupLegacyCache();
 
-    // 2. Fetch remote profile
+    // 2. Load securely cached profile if available
+    await _loadFromCache(authenticatedUserId);
+
+    // 3. Fetch remote profile
     final profileResult = await _repository.getProfile();
     profileResult.when(
       success: (p) {
@@ -246,6 +303,28 @@ class ProfileController extends ChangeNotifier {
         AppLogger.warning('Failed to load caregiver grant: ${f.message}');
       },
     );
+
+    // 5. Fetch connection requests
+    await loadConnectionRequests();
+
+    // 6. Trigger conservative legacy diet migration and synchronize active subject
+    final effectiveUserId =
+        authenticatedUserId ?? (_profile.isEmpty ? null : _profile.id);
+    if (!AppConfig.isDevMocksEnabled &&
+        effectiveUserId != null &&
+        effectiveUserId.isNotEmpty) {
+      // SEC-DIET-01 F01: Never pass current session ID as historical ownership proof.
+      // Ambiguous legacy default plans remain unmigrated and unadopted on shared devices.
+      await DietController.instance.migrateLegacyPlans(
+        userId: effectiveUserId,
+        knownSubjectIds: _familyMemberList.map((m) => m.id).toList(),
+        trustedHistoricalUserId: null,
+      );
+      await DietController.instance.setSubject(
+        _activeSubjectId,
+        userId: effectiveUserId,
+      );
+    }
 
     _isLoading = false;
     notifyListeners();
@@ -359,8 +438,19 @@ class ProfileController extends ChangeNotifier {
     return updateProfile(_profile.copyWith(chronicConditions: updatedList));
   }
 
-  /// Validates profile photo size (<= 10MB) and allowed extensions (jpg, jpeg, png).
+  /// Validates profile photo existence, non-empty bytes, size (<= 10MB),
+  /// supported extensions (jpg, jpeg, png), binary content signatures,
+  /// and format integrity.
   Result<AppPlatformFile> validateProfilePhoto(AppPlatformFile file) {
+    // 1. Fail closed if file bytes are missing or empty
+    final bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      return const Result.failure(
+        ValidationFailure(message: 'File data cannot be empty'),
+      );
+    }
+
+    // 2. Format check (jpg, jpeg, png)
     final typeCheck = Validators.validateFileType(file.name, [
       'jpg',
       'jpeg',
@@ -370,14 +460,60 @@ class ProfileController extends ChangeNotifier {
       return Result.failure(ValidationFailure(message: typeCheck));
     }
 
-    if (file.bytes != null) {
-      final sizeCheck = Validators.validateFileSize(
-        file.bytes!.length,
-        10 * 1024 * 1024,
+    // 3. Size check (10MB limit)
+    final sizeCheck = Validators.validateFileSize(
+      bytes.length,
+      10 * 1024 * 1024,
+    );
+    if (sizeCheck != null) {
+      return Result.failure(ValidationFailure(message: sizeCheck));
+    }
+
+    // 4. Binary signature validation & error response detection
+    final binaryResult = BinaryFileValidator.validate(
+      bytes,
+      claimedFileName: file.name,
+    );
+    if (!binaryResult.isValid) {
+      return Result.failure(
+        ValidationFailure(
+          message: binaryResult.errorMessage ?? 'Invalid image file.',
+        ),
       );
-      if (sizeCheck != null) {
-        return Result.failure(ValidationFailure(message: sizeCheck));
-      }
+    }
+
+    // 5. Ensure binary signature corresponds to an image format (reject PDFs or other non-images)
+    if (binaryResult.type != ValidatedDocumentType.image) {
+      return const Result.failure(
+        ValidationFailure(
+          message: 'File content does not match an image format.',
+        ),
+      );
+    }
+
+    // 6. Cross-check content signature against declared extension
+    final signatureError = Validators.validateContentSignature(file.name, bytes);
+    if (signatureError != null) {
+      return Result.failure(ValidationFailure(message: signatureError));
+    }
+
+    // 7. Validate image dimensions before full decompression (max 4096 x 4096, max 16 MP)
+    final dimensionResult = BinaryFileValidator.validateImageDimensions(bytes);
+    if (!dimensionResult.isValid) {
+      return Result.failure(
+        ValidationFailure(
+          message: dimensionResult.errorMessage ?? 'Invalid image dimensions.',
+        ),
+      );
+    }
+
+    // 8. Verify image is well-formed, complete, and decodable (reject truncated/malformed payloads)
+    if (!BinaryFileValidator.isValidImageBytes(bytes)) {
+      return const Result.failure(
+        ValidationFailure(
+          message: 'Corrupted, truncated, or malformed image data.',
+        ),
+      );
     }
 
     return Result.success(file);
@@ -394,9 +530,12 @@ class ProfileController extends ChangeNotifier {
     final result = await _repository.addFamilyMember(member);
     return result.when(
       success: (created) {
-        _familyMemberList.add(created);
+        final effective = created.imageFile != null
+            ? created
+            : created.copyWith(imageFile: member.imageFile);
+        _familyMemberList.add(effective);
         notifyListeners();
-        return Result.success(created);
+        return Result.success(effective);
       },
       failure: (failure) {
         return Result.failure(failure);
@@ -413,12 +552,15 @@ class ProfileController extends ChangeNotifier {
     final result = await _repository.updateFamilyMember(member);
     return result.when(
       success: (updated) {
-        final index = _familyMemberList.indexWhere((m) => m.id == updated.id);
+        final effective = updated.imageFile != null
+            ? updated
+            : updated.copyWith(imageFile: member.imageFile);
+        final index = _familyMemberList.indexWhere((m) => m.id == effective.id);
         if (index != -1) {
-          _familyMemberList[index] = updated;
+          _familyMemberList[index] = effective;
           notifyListeners();
         }
-        return Result.success(updated);
+        return Result.success(effective);
       },
       failure: (failure) {
         return Result.failure(failure);
@@ -428,19 +570,130 @@ class ProfileController extends ChangeNotifier {
 
   Future<Result<void>> removeFamilyMember(String memberId) async {
     final result = await _repository.deleteFamilyMember(memberId);
+    if (result.isSuccess) {
+      _familyMemberList.removeWhere((m) => m.id == memberId);
+      // If the removed member was the active subject, switch back to main profile
+      if (_activeSubjectId == memberId) {
+        _activeSubjectId = _profile.id;
+        await DietController.instance.setSubject(_profile.id, userId: _profile.id);
+      }
+      await DietController.instance.deletePlanForSubject(_profile.id, memberId);
+      notifyListeners();
+      return const Result.success(null);
+    } else {
+      return Result.failure(result.failureOrNull!);
+    }
+  }
+
+  // --- FAMILY CARE CONNECTION (MUTUAL CONSENT WORKFLOWS) ---
+
+  Future<void> loadConnectionRequests() async {
+    final incomingRes = await _repository.getIncomingConnectionRequests();
+    incomingRes.when(
+      success: (reqs) {
+        _incomingRequests.clear();
+        _incomingRequests.addAll(reqs);
+      },
+      failure: (f) {
+        AppLogger.warning('Failed to load incoming requests: ${f.message}');
+      },
+    );
+
+    final outgoingRes = await _repository.getOutgoingConnectionRequests();
+    outgoingRes.when(
+      success: (reqs) {
+        _outgoingRequests.clear();
+        _outgoingRequests.addAll(reqs);
+      },
+      failure: (f) {
+        AppLogger.warning('Failed to load outgoing requests: ${f.message}');
+      },
+    );
+    notifyListeners();
+  }
+
+  Future<Result<UserPublicProfile?>> lookupUserByNurovedId(String nurovedId) {
+    return _repository.lookupUserByNurovedId(nurovedId);
+  }
+
+  Future<Result<FamilyConnectionRequest>> sendConnectionRequest({
+    required String recipientNurovedId,
+    required String relation,
+  }) async {
+    final result = await _repository.sendConnectionRequest(
+      recipientNurovedId: recipientNurovedId,
+      relation: relation,
+    );
+    return result.when(
+      success: (req) {
+        _outgoingRequests.removeWhere((r) => r.id == req.id);
+        _outgoingRequests.insert(0, req);
+        notifyListeners();
+        return Result.success(req);
+      },
+      failure: (f) => Result.failure(f),
+    );
+  }
+
+  Future<Result<FamilyMember>> acceptConnectionRequest(
+    String requestId, {
+    required String reciprocalRelation,
+  }) async {
+    final result = await _repository.acceptConnectionRequest(
+      requestId,
+      reciprocalRelation: reciprocalRelation,
+    );
+    return result.when(
+      success: (member) {
+        _familyMemberList.removeWhere((m) => m.id == member.id);
+        _familyMemberList.add(member);
+        final reqIdx = _incomingRequests.indexWhere((r) => r.id == requestId);
+        if (reqIdx != -1) {
+          _incomingRequests[reqIdx] = _incomingRequests[reqIdx].copyWith(
+            status: ConnectionRequestStatus.accepted,
+            updatedAt: DateTime.now(),
+          );
+        }
+        notifyListeners();
+        return Result.success(member);
+      },
+      failure: (f) => Result.failure(f),
+    );
+  }
+
+  Future<Result<void>> rejectConnectionRequest(String requestId) async {
+    final result = await _repository.rejectConnectionRequest(requestId);
     return result.when(
       success: (_) {
-        _familyMemberList.removeWhere((m) => m.id == memberId);
-        // If the removed member was the active subject, switch back to main profile
-        if (_activeSubjectId == memberId) {
-          _activeSubjectId = _profile.id;
+        final reqIdx = _incomingRequests.indexWhere((r) => r.id == requestId);
+        if (reqIdx != -1) {
+          _incomingRequests[reqIdx] = _incomingRequests[reqIdx].copyWith(
+            status: ConnectionRequestStatus.rejected,
+            updatedAt: DateTime.now(),
+          );
         }
         notifyListeners();
         return const Result.success(null);
       },
-      failure: (failure) {
-        return Result.failure(failure);
+      failure: (f) => Result.failure(f),
+    );
+  }
+
+  Future<Result<void>> cancelConnectionRequest(String requestId) async {
+    final result = await _repository.cancelConnectionRequest(requestId);
+    return result.when(
+      success: (_) {
+        final reqIdx = _outgoingRequests.indexWhere((r) => r.id == requestId);
+        if (reqIdx != -1) {
+          _outgoingRequests[reqIdx] = _outgoingRequests[reqIdx].copyWith(
+            status: ConnectionRequestStatus.cancelled,
+            updatedAt: DateTime.now(),
+          );
+        }
+        notifyListeners();
+        return const Result.success(null);
       },
+      failure: (f) => Result.failure(f),
     );
   }
 
@@ -587,12 +840,20 @@ class ProfileController extends ChangeNotifier {
 
   Future<void> logout() async {
     AppLogger.info('User logged out from profile');
+    final userId = _profile.id;
+    final knownFamilyIds = _familyMemberList.map((m) => m.id).toList();
     _selectedImage = null;
-    _profile = UserProfile.empty();
     _familyMemberList.clear();
+    _incomingRequests.clear();
+    _outgoingRequests.clear();
     _caregiverGrant = null;
+    await clearCache(userId);
+    await DietController.instance.clearAllForUser(
+      userId,
+      additionalSubjectIds: knownFamilyIds,
+    );
+    _profile = UserProfile.empty();
     _activeSubjectId = _profile.id;
-    await clearCache();
     notifyListeners();
   }
 
@@ -625,61 +886,58 @@ class ProfileController extends ChangeNotifier {
   // --- INTERNAL CACHE HELPERS ---
 
   Future<void> _saveToCache(UserProfile p) async {
+    // Keep synthetic profiles strictly in-memory during dev mock QA (SEC-DEV-01)
+    if (AppConfig.isDevMocksEnabled) return;
+    if (p.isEmpty || p.id.isEmpty || p.id == 'Not provided') return;
+
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('cached_profile_id', p.id);
-      await prefs.setString('cached_profile_name', p.name);
-      await prefs.setString('cached_profile_email', p.email);
-      await prefs.setString('cached_profile_phone', p.phone);
-      await prefs.setString('cached_profile_dob', p.dateOfBirth);
-      await prefs.setString('cached_profile_blood', p.bloodGroup);
-      await prefs.setString('cached_profile_height', p.height);
-      await prefs.setString('cached_profile_weight', p.weight);
-      await prefs.setString('cached_profile_gender', p.gender);
-      await prefs.setStringList('cached_profile_allergies', p.allergies);
-      await prefs.setStringList('cached_profile_chronic', p.chronicConditions);
+      await _secureStorage.saveProfile(p.id, p);
     } catch (e) {
-      AppLogger.warning('Failed to write profile cache: $e');
+      AppLogger.warning('Failed to write secure profile cache: $e');
     }
   }
 
-  Future<void> _loadFromCache() async {
+  Future<void> _loadFromCache([String? authenticatedUserId]) async {
+    // Keep synthetic profiles strictly in-memory during dev mock QA (SEC-DEV-01)
+    if (AppConfig.isDevMocksEnabled) return;
+
     try {
+      final effectiveId =
+          authenticatedUserId ?? (_profile.isEmpty ? null : _profile.id);
+      if (effectiveId != null &&
+          effectiveId.isNotEmpty &&
+          effectiveId != 'Not provided') {
+        final cached = await _secureStorage.getProfile(effectiveId);
+        if (cached != null) {
+          _profile = cached;
+        }
+      }
+
+      // Non-clinical preference for active subject restored safely
       final prefs = await SharedPreferences.getInstance();
-      final id = prefs.getString('cached_profile_id');
-      if (id != null && id.isNotEmpty) {
-        _profile = UserProfile(
-          id: id,
-          name: prefs.getString('cached_profile_name') ?? _profile.name,
-          email: prefs.getString('cached_profile_email') ?? _profile.email,
-          phone: prefs.getString('cached_profile_phone') ?? _profile.phone,
-          dateOfBirth:
-              prefs.getString('cached_profile_dob') ?? _profile.dateOfBirth,
-          bloodGroup:
-              prefs.getString('cached_profile_blood') ?? _profile.bloodGroup,
-          height: prefs.getString('cached_profile_height') ?? _profile.height,
-          weight: prefs.getString('cached_profile_weight') ?? _profile.weight,
-          gender: prefs.getString('cached_profile_gender') ?? _profile.gender,
-          allergies:
-              prefs.getStringList('cached_profile_allergies') ??
-              _profile.allergies,
-          chronicConditions:
-              prefs.getStringList('cached_profile_chronic') ??
-              _profile.chronicConditions,
-        );
-        final lastSubject = prefs.getString('last_active_subject_id');
-        if (lastSubject != null && lastSubject.isNotEmpty) {
+      final lastSubject = prefs.getString('last_active_subject_id');
+      if (lastSubject != null && lastSubject.isNotEmpty) {
+        final isValidSubject = lastSubject == _profile.id ||
+            _familyMemberList.any((m) => m.id == lastSubject);
+        if (isValidSubject) {
           _activeSubjectId = lastSubject;
         } else {
           _activeSubjectId = _profile.id;
         }
+      } else {
+        _activeSubjectId = _profile.id;
       }
     } catch (e) {
-      AppLogger.warning('Failed to load profile cache: $e');
+      AppLogger.warning('Failed to load secure profile cache: $e');
     }
   }
 
   Future<void> _persistActiveSubject(String id) async {
+    if (AppConfig.isDevMocksEnabled) return;
+    // Validate that id belongs to primary profile or known family member
+    if (id != _profile.id && !_familyMemberList.any((m) => m.id == id)) {
+      return;
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('last_active_subject_id', id);
@@ -688,22 +946,16 @@ class ProfileController extends ChangeNotifier {
     }
   }
 
-  /// Clears persistent profile cache from local storage upon user logout or account deletion.
-  Future<void> clearCache() async {
+  /// Clears persistent profile cache from secure storage upon user logout or account deletion.
+  Future<void> clearCache([String? userIdToClear]) async {
     try {
+      final userId = userIdToClear ?? _profile.id;
+      if (userId.isNotEmpty && userId != 'Not provided') {
+        await _secureStorage.deleteProfile(userId);
+      }
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('cached_profile_id');
-      await prefs.remove('cached_profile_name');
-      await prefs.remove('cached_profile_email');
-      await prefs.remove('cached_profile_phone');
-      await prefs.remove('cached_profile_dob');
-      await prefs.remove('cached_profile_blood');
-      await prefs.remove('cached_profile_height');
-      await prefs.remove('cached_profile_weight');
-      await prefs.remove('cached_profile_gender');
-      await prefs.remove('cached_profile_allergies');
-      await prefs.remove('cached_profile_chronic');
       await prefs.remove('last_active_subject_id');
+      await _secureStorage.cleanupLegacyCache(preferences: prefs);
     } catch (e) {
       AppLogger.warning('Failed to clear profile cache: $e');
     }

@@ -9,6 +9,7 @@ import 'package:nuroved_patient/core/utils/platform_file.dart';
 import 'package:nuroved_patient/features/profile/controllers/profile_controller.dart';
 import 'package:nuroved_patient/features/routine/controllers/routine_controller.dart';
 import '../../../core/models/medicine_routine.dart';
+import '../../../core/models/reminder/wall_clock_time.dart';
 import '../../../core/services/notification_scheduler.dart';
 import '../../../core/utils/uuid_generator.dart';
 
@@ -32,7 +33,14 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
   final TextEditingController _medicineNameController = TextEditingController();
   final TextEditingController _instructionController = TextEditingController();
 
-  DateTime _selectedTime = DateTime(2024, 1, 1, 8, 0); // Default 8:00 AM
+  late DateTime _selectedTime;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _selectedTime = DateTime(now.year, now.month, now.day, 8, 0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -542,15 +550,10 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 
     setState(() => _isSubmitting = true);
 
-    // 1. Request notification permissions properly before scheduling
+    // 1. Request notification permissions gracefully
     final permissionStatus = await _controller.scheduler.requestPermission();
-    if (permissionStatus != NotificationPermissionStatus.granted) {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-        _showPermissionDeniedDialog(context);
-      }
-      return;
-    }
+    final bool hasPermission =
+        permissionStatus == NotificationPermissionStatus.granted;
 
     // 2. Format 12-hour display time
     final hours = _selectedTime.hour;
@@ -563,60 +566,61 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
     final medName = _medicineNameController.text.trim();
     final reminderId = UuidGenerator.v4();
 
-    // 3. Schedule the reminder notification and verify confirmation
-    final scheduleResult = await _controller.scheduler.scheduleReminder(
-      id: reminderId,
-      title: "Medication Reminder: $medName",
-      body:
-          "1 tablet * $timeStr ${instruction.isNotEmpty ? '* $instruction' : ''}"
-              .trim(),
-      scheduledTime: _selectedTime,
-      exact: true,
+    // 3. Resolve subjectId for the selected family profile
+    final familyMembers = _profileController.familyMembers;
+    final selectedMember = familyMembers.firstWhere(
+      (m) => m['name'] == _selectedProfileName,
+      orElse: () => _profileController.userData,
     );
+    final subjectId =
+        (selectedMember['id'] ?? _profileController.activeSubjectId).toString();
 
-    if (scheduleResult.isFailure) {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.routineFailedToScheduleNotification(
-                scheduleResult.failureOrNull?.message ?? "Error",
-              ),
-            ),
-            backgroundColor: const Color(0xFFE11D48),
-          ),
-        );
-      }
-      return;
-    }
-
-    // 4. Save the routine only after scheduling confirms success
+    // 4. Save medicine routine to RoutineController (persisting routine and scheduling notification)
     _controller.addMedicine({
       "id": reminderId,
+      "subjectId": subjectId,
       "name": medName,
       "instruction":
           "1 tablet * $timeStr ${instruction.isNotEmpty ? '* $instruction' : ''}"
               .trim(),
       "dosage": "1 tablet",
       "time": timeStr,
+      "timesOfDay": [
+        WallClockTime(hour: hours, minute: minutes).toMap(),
+      ],
       "source": RoutineSource.selfEntered.name,
       "source_display": "Self-Entered",
       "isCompleted": false,
+      "isEnabled": true,
     });
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.routineReminderSavedSuccess),
-          backgroundColor: AppColors.primaryTeal,
-        ),
-      );
-      Navigator.pop(context);
+      setState(() => _isSubmitting = false);
+      if (!hasPermission) {
+        _showPermissionDeniedDialog(
+          context,
+          onDismiss: () {
+            if (mounted) {
+              Navigator.pop(context);
+            }
+          },
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.routineReminderSavedSuccess),
+            backgroundColor: AppColors.primaryTeal,
+          ),
+        );
+        Navigator.pop(context);
+      }
     }
   }
 
-  void _showPermissionDeniedDialog(BuildContext context) {
+  void _showPermissionDeniedDialog(
+    BuildContext context, {
+    VoidCallback? onDismiss,
+  }) {
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
@@ -640,7 +644,10 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              onDismiss?.call();
+            },
             child: Text(
               dialogCtx.l10n.commonCancel,
               style: const TextStyle(color: Colors.grey),
@@ -653,7 +660,10 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: () => Navigator.pop(dialogCtx),
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              onDismiss?.call();
+            },
             child: Text(
               dialogCtx.l10n.commonUnderstood,
               style: const TextStyle(color: Colors.white),

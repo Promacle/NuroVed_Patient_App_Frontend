@@ -126,6 +126,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonAll => 'सभी';
 
   @override
+  String get commonSelectAll => 'सभी चुनें';
+
+  @override
+  String get commonDeselectAll => 'सभी अचयनित करें';
+
+  @override
   String get splashTagline => 'आपका स्वास्थ्य, आपका नियंत्रण';
 
   @override
@@ -2852,6 +2858,97 @@ class AppLocalizationsHi extends AppLocalizations {
   String get premiumPerMonth => '/माह';
 
   @override
+  String get premiumCategoryClinical => 'क्लिनिकल और रिकॉर्ड्स';
+
+  @override
+  String get premiumCategoryIntelligence => 'इंटेलिजेंस और पोषण';
+
+  @override
+  String get premiumCategoryConnected => 'कनेक्टेड केयर और परिवार';
+
+  @override
+  String get premiumBadgeIncluded => 'शामिल';
+
+  @override
+  String get premiumBadgeComingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get premiumTrustPrivacyTitle => '100% निजी और एन्क्रिप्टेड';
+
+  @override
+  String get premiumTrustPrivacySub =>
+      'आपके मेडिकल रिकॉर्ड डिवाइस पर एन्क्रिप्टेड हैं। व्यक्तिगत स्वास्थ्य डेटा कभी बेचा या साझा नहीं किया जाता है।';
+
+  @override
+  String get premiumTrustCancelTitle => 'कभी भी रद्द करें';
+
+  @override
+  String get premiumTrustCancelSub =>
+      'कोई लॉक-इन या रद्दीकरण शुल्क नहीं। अपने ऐप स्टोर सेटिंग्स में आसानी से सदस्यता प्रबंधित करें।';
+
+  @override
+  String get premiumFaqSectionTitle => 'अक्सर पूछे जाने वाले प्रश्न';
+
+  @override
+  String get premiumFaqQ1 => 'NuroVed प्रीमियम में क्या सुविधाएं शामिल हैं?';
+
+  @override
+  String get premiumFaqA1 =>
+      'प्रीमियम आपको पारिवारिक प्रोफाइल, असीमित दस्तावेज़ स्कैनिंग, AI स्वास्थ्य अंतर्दृष्टि और स्मार्ट आहार सिफारिशों तक पहुंच प्रदान करता है।';
+
+  @override
+  String get premiumFaqQ2 =>
+      'क्या मैं किसी भी समय अपनी सदस्यता रद्द कर सकता हूँ?';
+
+  @override
+  String get premiumFaqA2 =>
+      'हाँ, आप नवीनीकरण तिथि से पहले अपने Google Play या App Store खाता सेटिंग्स के माध्यम से किसी भी समय रद्द कर सकते हैं।';
+
+  @override
+  String get premiumFaqQ3 => 'क्या मेरा स्वास्थ्य डेटा सुरक्षित और गोपनीय है?';
+
+  @override
+  String get premiumFaqA3 =>
+      'हाँ, आपके मेडिकल रिकॉर्ड डिवाइस पर और ट्रांजिट में एन्क्रिप्टेड हैं। आपकी स्पष्ट सहमति के बिना आपकी व्यक्तिगत स्वास्थ्य जानकारी कभी बेची या साझा नहीं की जाती है।';
+
+  @override
+  String get premiumFaqQ4 => 'बिलिंग और नवीनीकरण कैसे काम करता है?';
+
+  @override
+  String get premiumFaqA4 =>
+      'सदस्यता चुनी गई आवृत्ति (मासिक या वार्षिक) पर स्वतः नवीनीकृत हो जाती है जब तक कि अवधि समाप्त होने से कम से कम 24 घंटे पहले रद्द न की जाए।';
+
+  @override
+  String get premiumRestorePurchases => 'खरीदारी पुनर्स्थापित करें';
+
+  @override
+  String get premiumRestoring => 'सदस्यता स्थिति की जाँच की जा रही है...';
+
+  @override
+  String get premiumRestoreNoActive =>
+      'इस खाते के लिए कोई सक्रिय स्टोर सदस्यता नहीं मिली।';
+
+  @override
+  String get premiumRestoreSuccess => 'सदस्यता सफलतापूर्वक पुनर्स्थापित की गई।';
+
+  @override
+  String get premiumActiveBadge => 'सक्रिय प्रीमियम सदस्य';
+
+  @override
+  String premiumActiveRenewalInfo(String planName) {
+    return 'आपकी सदस्यता वर्तमान में सक्रिय है ($planName)।';
+  }
+
+  @override
+  String get premiumManageSubscription => 'सदस्यता प्रबंधित करें';
+
+  @override
+  String get premiumFreeTierLabel => 'मुफ़्त';
+
+  @override
+  String get premiumPaidTierLabel => 'प्रीमियम';
+
+  @override
   String get reportProblemEmptyDesc =>
       'इस डिवाइस पर आपके द्वारा रिपोर्ट की गई कोई भी समस्या स्थानीय डायग्नोस्टिक ट्रैकिंग के लिए यहां दर्ज की जाएगी।';
 
@@ -2959,4 +3056,773 @@ class AppLocalizationsHi extends AppLocalizations {
   String routineScheduledTime(String time) {
     return '$time के लिए निर्धारित';
   }
+
+  @override
+  String get recordsScanDocumentOption => 'दस्तावेज़ स्कैन करें';
+
+  @override
+  String get recordsScanDocumentSubtitle =>
+      'ऑटो एज-डिटेक्शन, मल्टी-पेज और PDF निर्यात';
+
+  @override
+  String get recordsUploadFileSubtitle =>
+      'PDF या इमेज फाइलें अपलोड करें (अधिकतम 10MB)';
+
+  @override
+  String get recordsDocumentAttached => 'दस्तावेज़ संलग्न है';
+
+  @override
+  String get recordsRemoveDocument => 'दस्तावेज़ हटाएं';
+
+  @override
+  String get recordsOptionalDetails => 'अतिरिक्त विवरण (वैकल्पिक)';
+
+  @override
+  String get scannerTitle => 'दस्तावेज़ स्कैनर';
+
+  @override
+  String get scannerCropTitle => 'पर्सपेक्टिव और कोने समायोजित करें';
+
+  @override
+  String get scannerCropSubtitle =>
+      'दस्तावेज़ सीमाओं को संरेखित करने के लिए कोने के हैंडल खींचें';
+
+  @override
+  String get scannerFilterOriginal => 'मूल';
+
+  @override
+  String get scannerFilterGrayscale => 'ग्रेस्केल';
+
+  @override
+  String get scannerFilterDocument => 'साफ़ दस्तावेज़';
+
+  @override
+  String get scannerAddPage => 'पेज जोड़ें';
+
+  @override
+  String scannerPageCount(int current, int total) {
+    return 'पेज $current / $total';
+  }
+
+  @override
+  String get scannerRetake => 'पुनः लें';
+
+  @override
+  String get scannerDeletePage => 'पेज हटाएं';
+
+  @override
+  String get scannerDone => 'दस्तावेज़ सहेजें';
+
+  @override
+  String get scannerProcessing => 'दस्तावेज़ संसाधित हो रहा है...';
+
+  @override
+  String get scannerExportPdf => 'मल्टी-पेज PDF के रूप में निर्यात करें';
+
+  @override
+  String get scannerExportImage => 'इमेज के रूप में निर्यात करें';
+
+  @override
+  String get scannerNoCameraError => 'इस डिवाइस पर कैमरा उपलब्ध नहीं है';
+
+  @override
+  String scannerSinglePageBadge(String size) {
+    return '1 पेज • $size';
+  }
+
+  @override
+  String scannerMultiPageBadge(int count, String size) {
+    return '$count पेज • $size';
+  }
+
+  @override
+  String get intelligenceTitle => 'दस्तावेज़ विश्लेषण';
+
+  @override
+  String get intelligenceAnalyzing => 'दस्तावेज़ का विश्लेषण हो रहा है...';
+
+  @override
+  String get intelligenceExtractingText =>
+      'टेक्स्ट और विवरण निकाला जा रहा है...';
+
+  @override
+  String intelligenceSuggestedType(String type) {
+    return 'सुझाई गई श्रेणी: $type';
+  }
+
+  @override
+  String get intelligenceSwitchType => 'बदलें';
+
+  @override
+  String get intelligenceDismiss => 'खारिज करें';
+
+  @override
+  String intelligencePatientMismatch(String detectedName) {
+    return 'दस्तावेज़ में मरीज़ का नाम \'$detectedName\' दिख रहा है';
+  }
+
+  @override
+  String get intelligenceNoTextFound =>
+      'इस दस्तावेज़ में पठनीय टेक्स्ट नहीं मिला';
+
+  @override
+  String get intelligenceRetry => 'पुनः विश्लेषण करें';
+
+  @override
+  String get intelligenceSkip => 'छोड़ें';
+
+  @override
+  String get intelligenceDoctorLabel => 'डॉक्टर / चिकित्सक';
+
+  @override
+  String get intelligenceHospitalLabel => 'अस्पताल / क्लिनिक';
+
+  @override
+  String get intelligenceAutoExtracted => 'स्वतः निकाला गया';
+
+  @override
+  String get intelligenceConfidenceHigh => 'उच्च सटीकता';
+
+  @override
+  String get intelligenceConfidenceMedium => 'मध्यम सटीकता';
+
+  @override
+  String get intelligenceConfidenceLow => 'कम सटीकता';
+
+  @override
+  String get intelligenceReviewedByYou =>
+      'सहेजने से पहले नीचे दिए गए सुझावों की समीक्षा करें';
+
+  @override
+  String get scannerUseScanAndAddRecord =>
+      'स्कैन का उपयोग करें और रिकॉर्ड जोड़ें';
+
+  @override
+  String get scannerNoPagesError =>
+      'कम से कम एक स्कैन किया गया पृष्ठ आवश्यक है';
+
+  @override
+  String get scannerAddMorePages => 'और पृष्ठ जोड़ें';
+
+  @override
+  String get recordsAttentionUrgentTitle => 'अति आवश्यक ध्यान संकेतक मिला';
+
+  @override
+  String get recordsAttentionUrgentSubtitle =>
+      'इस दस्तावेज़ में स्पष्ट महत्वपूर्ण संकेतक या तत्काल निर्देश पाया गया है।';
+
+  @override
+  String get recordsAttentionReviewTitle => 'समीक्षा अनुशंसित';
+
+  @override
+  String get recordsAttentionReviewSubtitle =>
+      'सॉफ्टवेयर नियम ने असामान्य परिणाम या फॉलो-अप की आवश्यकता वाले निष्कर्ष की पहचान की है।';
+
+  @override
+  String get recordsAttentionNoneTitle => 'कोई नियम-आधारित चेतावनी नहीं मिली';
+
+  @override
+  String get recordsAttentionNoneSubtitle =>
+      'कोई चेतावनी नहीं मिली। यह प्रमाणित नहीं करता कि रिपोर्ट सामान्य है या मरीज पूरी तरह स्वस्थ है।';
+
+  @override
+  String get recordsAttentionDisclaimer =>
+      'यह दस्तावेज़ प्रबंधन सहायता है और चिकित्सीय निदान नहीं है। परामर्श के लिए योग्य डॉक्टर से संपर्क करें।';
+
+  @override
+  String recordsSourceExplanation(String reason) {
+    return 'कारण: $reason';
+  }
+
+  @override
+  String get recordsClinicalResultsTitle => 'नैदानिक और डायग्नोस्टिक परिणाम';
+
+  @override
+  String get recordsLabResultsTab => 'लैब परीक्षण';
+
+  @override
+  String get recordsMedicationsTab => 'दवाइयाँ';
+
+  @override
+  String get recordsFindingsTab => 'निदान और टिप्पणियाँ';
+
+  @override
+  String get recordsLabTestHeader => 'परीक्षण नाम';
+
+  @override
+  String get recordsLabValueHeader => 'परिणाम';
+
+  @override
+  String get recordsLabRangeHeader => 'संदर्भ सीमा';
+
+  @override
+  String get recordsMedDosage => 'खुराक';
+
+  @override
+  String get recordsMedFrequency => 'आवृत्ति';
+
+  @override
+  String get recordsMedDuration => 'अवधि';
+
+  @override
+  String get recordsMedInstructions => 'निर्देश';
+
+  @override
+  String get recordsPatientUhid => 'UHID / मरीज आईडी';
+
+  @override
+  String get recordsDoctorReg => 'पंजीकरण सं.';
+
+  @override
+  String get recordsDoctorSpeciality => 'विशेषज्ञता';
+
+  @override
+  String get recordsProviderContact => 'संपर्क जानकारी';
+
+  @override
+  String get recordsIssuingDept => 'विभाग';
+
+  @override
+  String get recordsOrderingDoctor => 'संदर्भित डॉक्टर';
+
+  @override
+  String get recordsViewDocumentAction => 'दस्तावेज़ देखें';
+
+  @override
+  String get recordsViewerTitle => 'दस्तावेज़ पूर्वावलोकन';
+
+  @override
+  String recordsViewerPageIndicator(int current, int total) {
+    return 'पृष्ठ $current / $total';
+  }
+
+  @override
+  String get recordsViewerPrevPage => 'पिछला पृष्ठ';
+
+  @override
+  String get recordsViewerNextPage => 'अगला पृष्ठ';
+
+  @override
+  String get recordsViewerZoomIn => 'ज़ूम इन';
+
+  @override
+  String get recordsViewerZoomOut => 'ज़ूम आउट';
+
+  @override
+  String get recordsViewerResetZoom => 'रीसेट ज़ूम';
+
+  @override
+  String get recordsViewerLoadError =>
+      'दस्तावेज़ लोड करने में असमर्थ। कृपया नेटवर्क और अनुमतियाँ जांचें।';
+
+  @override
+  String get recordsViewerRetry => 'पुनः प्रयास करें';
+
+  @override
+  String get recordsViewerUnauthorized => 'दस्तावेज़ देखने की अनुमति नहीं है।';
+
+  @override
+  String get recordsDuplicateCandidateTitle => 'संभावित डुप्लिकेट दस्तावेज़';
+
+  @override
+  String recordsDuplicateCandidateMessage(String details) {
+    return 'समान दस्तावेज़ ($details) पहले से सहेजा हुआ है।';
+  }
+
+  @override
+  String get recordsProvenanceTitle => 'डेटा स्रोत और समीक्षा स्थिति';
+
+  @override
+  String get recordsProvenanceExtracted => 'OCR द्वारा प्राप्त';
+
+  @override
+  String get recordsProvenanceConfirmed => 'उपयोगकर्ता द्वारा सत्यापित';
+
+  @override
+  String get recordsProvenanceNeedsReview => 'समीक्षा आवश्यक';
+
+  @override
+  String get recordsSummaryTitle => 'दस्तावेज़ सारांश';
+
+  @override
+  String visitsAttachCountRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड जोड़ें',
+      one: '1 रिकॉर्ड जोड़ें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsAttachNoRecords => 'रिकॉर्ड जोड़ें';
+
+  @override
+  String get visitsRemoveAttachment => 'रिकॉर्ड संलग्नक हटाएं';
+
+  @override
+  String visitsRecordsSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड चुने गए',
+      one: '1 रिकॉर्ड चुना गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsAttachedRecordsSection => 'संलग्न रिकॉर्ड';
+
+  @override
+  String get visitsNoRecordsToAttach =>
+      'संलग्न करने के लिए कोई मेडिकल रिकॉर्ड नहीं मिला।';
+
+  @override
+  String get visitsSearchRecordsHint => 'शीर्षक या प्रकार से रिकॉर्ड खोजें...';
+
+  @override
+  String get visitsDoctorNameOptional => 'डॉक्टर का नाम (वैकल्पिक)';
+
+  @override
+  String get visitsHospitalOptional => 'अस्पताल / क्लिनिक (वैकल्पिक)';
+
+  @override
+  String get visitsSpecialtyOptional => 'विशेषज्ञता (वैकल्पिक)';
+
+  @override
+  String get accessStatusActive => 'सक्रिय';
+
+  @override
+  String get accessStatusPending => 'स्वीकृति लंबित';
+
+  @override
+  String get accessStatusRevoked => 'रद्द किया गया';
+
+  @override
+  String get accessStatusExpired => 'समाप्त';
+
+  @override
+  String accessSharedForPatient(String name) {
+    return '$name के लिए साझा';
+  }
+
+  @override
+  String get accessHealthcareProvider => 'स्वास्थ्य सेवा प्रदाता';
+
+  @override
+  String get accessDelegatedCaregiver => 'सौंपा गया देखभालकर्ता';
+
+  @override
+  String get accessEditPermissions => 'अनुमतियां संपादित करें';
+
+  @override
+  String get accessSavePermissions => 'अनुमतियां सहेजें';
+
+  @override
+  String get accessPermissionsUpdated => 'अनुमतियां सफलतापूर्वक अपडेट की गईं';
+
+  @override
+  String accessFailedToUpdate(String error) {
+    return 'अनुमतियां अपडेट करने में विफल: $error';
+  }
+
+  @override
+  String accessFailedToRevoke(String error) {
+    return 'एक्सेस रद्द करने में विफल: $error';
+  }
+
+  @override
+  String accessFailedToGrant(String error) {
+    return 'एक्सेस प्रदान करने में विफल: $error';
+  }
+
+  @override
+  String get accessScopeMedicalRecords => 'मेडिकल रिकॉर्ड्स';
+
+  @override
+  String get accessScopeTimeline => 'स्वास्थ्य समयरेखा';
+
+  @override
+  String get accessScopeMedications => 'दवाएं और दिनचर्या';
+
+  @override
+  String get accessScopeProfile => 'बुनियादी प्रोफ़ाइल';
+
+  @override
+  String get accessAllowed => 'अनुमति प्राप्त';
+
+  @override
+  String get accessRestricted => 'प्रतिबंधित';
+
+  @override
+  String get accessDetailsViewAction => 'विवरण देखें';
+
+  @override
+  String get accessPrivacyHeadline => 'आपके रिकॉर्ड १००% निजी हैं';
+
+  @override
+  String get accessEmptyStateDesc =>
+      'वर्तमान में किसी के पास आपके मेडिकल रिकॉर्ड या स्वास्थ्य समयरेखा तक पहुंच नहीं है। केवल आप ही अपने दस्तावेज़ देख सकते हैं या पहुंच प्रदान कर सकते हैं।';
+
+  @override
+  String get accessSecurityShieldBadge => 'पंक्ति स्तर सुरक्षा द्वारा संरक्षित';
+
+  @override
+  String get familyCareConnectionTitle => 'फैमिली केयर कनेक्शन';
+
+  @override
+  String get familyCareConnectionSubtitle =>
+      'समन्वित देखभाल के लिए परिवार के खातों से जुड़ें';
+
+  @override
+  String get familyTabConnections => 'कनेक्शन';
+
+  @override
+  String get familyTabRequests => 'अनुरोध';
+
+  @override
+  String get familyTabConnect => 'कनेक्ट करें';
+
+  @override
+  String get familyConnectionsHeader => 'मेरे परिवार के कनेक्शन';
+
+  @override
+  String get familyConnectionsSub => 'परस्पर जुड़े न्यूरोवेद खाते';
+
+  @override
+  String get familyPrimaryAccount => 'प्राथमिक खाता (स्वयं)';
+
+  @override
+  String familyConnectedDate(String date) {
+    return '$date को जुड़े';
+  }
+
+  @override
+  String get familyDisconnect => 'डिस्कनेक्ट करें';
+
+  @override
+  String get familyDisconnectTitle => 'परिवार के सदस्य को डिस्कनेक्ट करें?';
+
+  @override
+  String familyDisconnectMessage(String name) {
+    return 'क्या आप वाकई \"$name\" को डिस्कनेक्ट करना चाहते हैं? वे आपके परिवार सर्कल में दिखाई नहीं देंगे।';
+  }
+
+  @override
+  String familyDisconnectedSnackbar(String name) {
+    return '\"$name\" से डिस्कनेक्ट किया गया।';
+  }
+
+  @override
+  String get familyNoConnectionsTitle => 'अभी तक कोई पारिवारिक कनेक्शन नहीं';
+
+  @override
+  String get familyNoConnectionsSub =>
+      'देखभाल दिनचर्या से जुड़े रहने के लिए परिवार के सदस्यों से जुड़ें।';
+
+  @override
+  String get familyConnectMemberBtn => 'परिवार के सदस्य को जोड़ें';
+
+  @override
+  String get familyIncomingRequestsHeader => 'आए हुए अनुरोध';
+
+  @override
+  String get familySentRequestsHeader => 'भेजे गए अनुरोध';
+
+  @override
+  String get familyNoIncomingRequests => 'कोई नया अनुरोध नहीं है';
+
+  @override
+  String get familyNoSentRequests => 'कोई लंबित अनुरोध नहीं है';
+
+  @override
+  String get familyAccept => 'स्वीकार करें';
+
+  @override
+  String get familyDecline => 'अस्वीकार करें';
+
+  @override
+  String get familyCancel => 'रद्द करें';
+
+  @override
+  String familyRequestFrom(String name) {
+    return '$name से अनुरोध';
+  }
+
+  @override
+  String familyRequestTo(String name) {
+    return '$name को भेजा गया';
+  }
+
+  @override
+  String familyProposedRelation(String relation) {
+    return 'प्रस्तावित संबंध: $relation';
+  }
+
+  @override
+  String get familyStatusPending => 'लंबित';
+
+  @override
+  String get familyStatusAccepted => 'स्वीकृत';
+
+  @override
+  String get familyStatusRejected => 'अस्वीकृत';
+
+  @override
+  String get familyStatusCancelled => 'रद्द';
+
+  @override
+  String get familyReciprocalConsentTitle => 'पारस्परिक कनेक्शन की पुष्टि करें';
+
+  @override
+  String familyReciprocalConsentPrompt(String name) {
+    return '$name के साथ अपना संबंध चुनें:';
+  }
+
+  @override
+  String get familyReciprocalConsentNotice =>
+      'फैमिली केयर कनेक्शन एक पारस्परिक पारिवारिक संबंध स्थापित करता है। यह मेडिकल रिकॉर्ड्स का एक्सेस नहीं देता है।';
+
+  @override
+  String get familyConfirmAndConnect => 'पुष्टि करें और जुड़ें';
+
+  @override
+  String familyRequestAcceptedSuccess(String name) {
+    return '$name के साथ सफलतापूर्वक जुड़े!';
+  }
+
+  @override
+  String get familyRequestDeclinedSuccess =>
+      'कनेक्शन अनुरोध अस्वीकार कर दिया गया।';
+
+  @override
+  String get familyRequestCancelledSuccess =>
+      'कनेक्शन अनुरोध रद्द कर दिया गया।';
+
+  @override
+  String get familyFindByUserIdTab => 'न्यूरोवेद ID';
+
+  @override
+  String get familyQrCodeTab => 'QR कोड';
+
+  @override
+  String get familyEnterNurovedIdHint =>
+      'न्यूरोवेद ID दर्ज करें (उदा. NV-7890-1234)';
+
+  @override
+  String get familyFindUserBtn => 'खाता खोजें';
+
+  @override
+  String get familyUserFoundHeader => 'खाता मिला';
+
+  @override
+  String get familySelectRelationPrompt => 'इस व्यक्ति के साथ संबंध चुनें:';
+
+  @override
+  String get familySendConnectionRequest => 'कनेक्शन अनुरोध भेजें';
+
+  @override
+  String familyRequestSentSuccess(String name) {
+    return '$name को कनेक्शन अनुरोध भेजा गया!';
+  }
+
+  @override
+  String get familySelfConnectError =>
+      'आप अपने ही खाते में अनुरोध नहीं भेज सकते।';
+
+  @override
+  String get familyDuplicateRequestError =>
+      'इस उपयोगकर्ता के साथ पहले से ही एक अनुरोध लंबित है।';
+
+  @override
+  String get familyAlreadyConnectedError =>
+      'आप इस परिवार के सदस्य से पहले से जुड़े हुए हैं।';
+
+  @override
+  String familyUserNotFoundError(String id) {
+    return 'इस ID के साथ कोई पंजीकृत उपयोगकर्ता नहीं मिला: $id';
+  }
+
+  @override
+  String get familyInvalidIdError => 'कृपया एक मान्य न्यूरोवेद ID दर्ज करें';
+
+  @override
+  String get familyMyQrCode => 'मेरा फैमिली केयर QR';
+
+  @override
+  String get familyScanQrCode => 'QR कोड स्कैन करें';
+
+  @override
+  String get familyQrInstructions =>
+      'तुरंत जुड़ने के लिए परिवार के सदस्य को यह QR कोड दिखाएं।';
+
+  @override
+  String get familyCopyIdBtn => 'ID कॉपी करें';
+
+  @override
+  String get familyIdCopiedToast => 'न्यूरोवेद ID कॉपी हो गई!';
+
+  @override
+  String get familyQrScanInstruction =>
+      'कनेक्ट करने के लिए फ्रेम के भीतर QR कोड लाएं।';
+
+  @override
+  String get familyCameraPermissionRequired =>
+      'QR कोड स्कैन करने के लिए कैमरे की अनुमति आवश्यक है।';
+
+  @override
+  String get familyOpenSettings => 'सेटिंग्स खोलें';
+
+  @override
+  String get familyMedicalAccessSeparationNotice =>
+      'मेडिकल एक्सेस अलगाव: पारिवारिक कनेक्शन मेडिकल रिकॉर्ड्स का एक्सेस नहीं देता है।';
+
+  @override
+  String get profileMyNurovedId => 'मेरा NuroVed ID';
+
+  @override
+  String get profileCopyId => 'ID कॉपी करें';
+
+  @override
+  String get profileShareId => 'ID शेयर करें';
+
+  @override
+  String get profileQrShortcut => 'QR कोड';
+
+  @override
+  String get profileIdExplanation =>
+      'अपना NuroVed ID परिवार के सदस्यों के साथ साझा करें ताकि वे आपको खोज सकें और फैमिली केयर कनेक्शन अनुरोध भेज सकें।';
+
+  @override
+  String get profileIdCopiedFeedback => 'NuroVed ID क्लिपबोर्ड पर कॉपी हो गया';
+
+  @override
+  String profileShareMessage(String id) {
+    return 'NuroVed पर मुझसे जुड़ें! मेरा NuroVed ID $id है। कनेक्शन अनुरोध भेजने के लिए NuroVed > फैमिली केयर > कनेक्ट खोलें।';
+  }
+
+  @override
+  String get profilePrimaryAccountBadge => 'प्राथमिक रोगी खाता';
+
+  @override
+  String get profileSectionPersonal => 'व्यक्तिगत जानकारी';
+
+  @override
+  String get profileSectionFamilyCare => 'परिवार और देखभाल';
+
+  @override
+  String get profileSectionPreferences => 'प्राथमिकताएं';
+
+  @override
+  String get profileSectionAccountSupport => 'खाता और सहायता';
+
+  @override
+  String get profileFamilyConnectionsTile => 'फैमिली केयर कनेक्शन्स';
+
+  @override
+  String profileFamilyConnectionsSubtitle(int count) {
+    return '$count जुड़े हुए सदस्य';
+  }
+
+  @override
+  String get profileCareAccessTile => 'केयर एक्सेस';
+
+  @override
+  String get profileCareAccessSubtitle =>
+      'अस्पताल और देखभालकर्ता अनुमतियाँ प्रबंधित करें';
+
+  @override
+  String get profileEmergencyCardTile => 'आपातकालीन मेडिकल कार्ड';
+
+  @override
+  String get profileEmergencyCardSubtitle =>
+      'प्राथमिक उत्तरदाताओं के लिए महत्वपूर्ण स्वास्थ्य विवरण';
+
+  @override
+  String get profileAppPreferencesTile => 'ऐप सेटिंग्स';
+
+  @override
+  String get profileAppPreferencesSubtitle =>
+      'इकाइयां, अनुस्मारक, प्राथमिकताएं';
+
+  @override
+  String get profileDataPrivacyTile => 'डेटा गोपनीयता';
+
+  @override
+  String get profileDataPrivacySubtitle => 'सुरक्षा नियंत्रण और डेटा संप्रभुता';
+
+  @override
+  String get profileCustomerSupportTile => 'सहायता और समर्थन';
+
+  @override
+  String get profileCustomerSupportSubtitle =>
+      'सहायता प्राप्त करें या देखभाल दल से संपर्क करें';
+
+  @override
+  String get profileReportProblemTile => 'समस्या की रिपोर्ट करें';
+
+  @override
+  String get profileReportProblemSubtitle => 'प्रतिक्रिया या समस्या रिपोर्टिंग';
+
+  @override
+  String get profilePrivacyPolicyTile => 'गोपनीयता नीति';
+
+  @override
+  String get profileTermsTile => 'सेवा की शर्तें';
+
+  @override
+  String get profileLogoutConfirmTitle => 'लॉग आउट करें?';
+
+  @override
+  String get profileLogoutConfirmMessage =>
+      'क्या आप वाकई अपने NuroVed खाते से लॉग आउट करना चाहते हैं?';
+
+  @override
+  String get profileLogoutConfirmButton => 'लॉग आउट';
+
+  @override
+  String get profileLogoutCancelButton => 'रद्द करें';
+
+  @override
+  String get profileEditAction => 'प्रोफ़ाइल संपादित करें';
+
+  @override
+  String get profileInitialsFallback => 'P';
+
+  @override
+  String get profileUnassignedId => 'असाइन नहीं किया गया';
+
+  @override
+  String get familyScannerPermissionDeniedTitle => 'कैमरा अनुमति आवश्यक है';
+
+  @override
+  String get familyScannerPermissionDeniedBody =>
+      'अपने परिवार के सदस्य का NuroVed QR कोड स्कैन करने के लिए कैमरा एक्सेस आवश्यक है।';
+
+  @override
+  String get familyScannerGrantPermission => 'अनुमति दें';
+
+  @override
+  String get familyScannerCameraUnavailable =>
+      'इस डिवाइस पर कैमरा पूर्वावलोकन उपलब्ध नहीं है।';
+
+  @override
+  String get familyInvalidQrError => 'अमान्य या अपरिचित NuroVed QR कोड।';
+
+  @override
+  String get familyUnsupportedQrVersionError =>
+      'यह QR कोड संस्करण समर्थित नहीं है। कृपया NuroVed अपडेट करें।';
+
+  @override
+  String get familySelfConnectionError =>
+      'आप अपने स्वयं के खाते से कनेक्ट नहीं हो सकते।';
+
+  @override
+  String get familyRequestAlreadyPendingError =>
+      'इस उपयोगकर्ता के साथ एक कनेक्शन अनुरोध पहले से लंबित है।';
+
+  @override
+  String get familyConnectedAccountBadge => 'जुड़ा हुआ खाता';
 }
