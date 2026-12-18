@@ -25,9 +25,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _weightController,
       _phoneController;
 
+  static const List<String> _standardGenders = ["Male", "Female", "Other"];
   final List<TextEditingController> _allergyControllers = [];
   final List<TextEditingController> _chronicControllers = [];
-  String _selectedGender = "male", _selectedBloodGroup = "B+";
+  String? _selectedGender;
+  dynamic _initialRawGender;
+  bool _isGenderModified = false;
+  String _selectedBloodGroup = "B+";
   AppPlatformFile? _selectedImage;
   String _completePhoneNumber = "";
 
@@ -91,9 +95,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _weightController = TextEditingController(
       text: data['weight'] == 'Not provided' ? '' : (data['weight'] ?? ''),
     );
-    _selectedGender = data['gender'] == 'Not provided'
-        ? 'male'
-        : (data['gender'] ?? 'male');
+    _initialRawGender = data['gender'];
+    _isGenderModified = false;
+    final rawGender = (_initialRawGender ?? '').toString().trim();
+    if (rawGender.isEmpty || rawGender == 'Not provided') {
+      _selectedGender = null;
+    } else {
+      final matched = _standardGenders.firstWhere(
+        (g) => g.toLowerCase() == rawGender.toLowerCase(),
+        orElse: () => '',
+      );
+      _selectedGender = matched.isNotEmpty ? matched : rawGender;
+    }
     _selectedBloodGroup = data['blood'] == 'Not provided'
         ? 'O+'
         : (data['blood'] ?? 'O+');
@@ -186,7 +199,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       'dob': _dobController.text,
       'height': _heightController.text,
       'weight': _weightController.text,
-      'gender': _selectedGender,
+      'gender': _isGenderModified ? _selectedGender : _initialRawGender,
       'blood': _selectedBloodGroup,
       'imageFile': _selectedImage,
       'allergies': _allergyControllers
@@ -201,6 +214,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     // This returns the Map back to the ProfileController/ProfileScreen
     Navigator.of(context).pop(updatedData);
+  }
+
+  List<String> get _genderDropdownItems {
+    final items = <String>[..._standardGenders];
+    if (_selectedGender != null &&
+        _selectedGender!.isNotEmpty &&
+        _selectedGender != 'Not provided' &&
+        !items.contains(_selectedGender)) {
+      items.add(_selectedGender!);
+    }
+    return items;
   }
 
   @override
@@ -231,8 +255,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 children: [
                   Center(child: _buildAvatarPicker()),
                   const SizedBox(height: 25),
-                  _buildSharpField(_nameController, context.l10n.familyFieldName),
-                  _buildSharpField(_emailController, context.l10n.loginEmailLabel),
+                  _buildSharpField(
+                    _nameController,
+                    context.l10n.familyFieldName,
+                    keyboardType: TextInputType.name,
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  _buildSharpField(
+                    _emailController,
+                    context.l10n.loginEmailLabel,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
 
                   // NEW: Phone Number with Country Code
                   _buildPhoneField(),
@@ -241,11 +274,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildDropdown(_selectedGender, [
-                          "male",
-                          "female",
-                          "other",
-                        ], (val) => setState(() => _selectedGender = val!)),
+                        child: _buildDropdown(
+                          _selectedGender,
+                          _genderDropdownItems,
+                          (val) => setState(() {
+                            _isGenderModified = true;
+                            _selectedGender = val;
+                          }),
+                          hint: context.l10n.familyFieldGender,
+                        ),
                       ),
                       const SizedBox(width: 15),
                       Expanded(
@@ -269,6 +306,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           _heightController,
                           context.l10n.profileMetricHeight,
                           suffix: "Cm",
+                          keyboardType: TextInputType.number,
                         ),
                       ),
                       const SizedBox(width: 15),
@@ -277,6 +315,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           _weightController,
                           context.l10n.profileMetricWeight,
                           suffix: "Kg",
+                          keyboardType: TextInputType.number,
                         ),
                       ),
                     ],
@@ -407,7 +446,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(30),
             child: _selectedImage?.bytes != null
-                ? Image.memory(_selectedImage!.bytes!, fit: BoxFit.cover)
+                ? Image.memory(
+                    _selectedImage!.bytes!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        Icon(Icons.person, size: 60, color: Colors.grey.shade400),
+                  )
                 : Icon(Icons.person, size: 60, color: Colors.grey.shade400),
           ),
         ),
@@ -432,11 +476,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     String hint, {
     String? suffix,
     IconData? icon,
+    TextInputType? keyboardType,
+    TextCapitalization textCapitalization = TextCapitalization.none,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         controller: c,
+        keyboardType: keyboardType,
+        textCapitalization: textCapitalization,
         decoration: InputDecoration(
           hintText: hint,
           suffixText: suffix,
@@ -484,10 +532,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildDropdown(
-    String value,
+    String? value,
     List<String> items,
-    ValueChanged<String?> onChanged,
-  ) {
+    ValueChanged<String?> onChanged, {
+    String? hint,
+  }) {
+    // 1. Ensure unique items while preserving insertion order
+    final uniqueItems = <String>[];
+    for (final item in items) {
+      if (!uniqueItems.contains(item)) {
+        uniqueItems.add(item);
+      }
+    }
+
+    // 2. Ensure selected value matches exactly one item if non-null
+    String? effectiveValue = value;
+    if (effectiveValue != null) {
+      if (!uniqueItems.contains(effectiveValue)) {
+        final matched = uniqueItems.firstWhere(
+          (item) => item.toLowerCase() == effectiveValue!.toLowerCase(),
+          orElse: () => '',
+        );
+        if (matched.isNotEmpty) {
+          effectiveValue = matched;
+        } else if (effectiveValue.isNotEmpty && effectiveValue != 'Not provided') {
+          uniqueItems.add(effectiveValue);
+        } else {
+          effectiveValue = null;
+        }
+      }
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
@@ -497,16 +572,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: value,
+          value: effectiveValue,
+          hint: hint != null
+              ? Text(
+                  hint,
+                  style: const TextStyle(
+                    color: Color(0xFF2C4E4E),
+                    fontSize: 16,
+                  ),
+                )
+              : null,
           isExpanded: true,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             color: Color(0xFF2C4E4E),
           ),
-          items: items
-              .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+          items: uniqueItems
+              .map((e) => DropdownMenuItem<String>(value: e, child: Text(e)))
               .toList(),
-          onChanged: onChanged,
+          onChanged: (val) {
+            if (val != null) {
+              onChanged(val);
+            }
+          },
         ),
       ),
     );

@@ -126,6 +126,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonAll => 'All';
 
   @override
+  String get commonSelectAll => 'Select All';
+
+  @override
+  String get commonDeselectAll => 'Deselect All';
+
+  @override
   String get splashTagline => 'Your Health, Your Control';
 
   @override
@@ -2838,6 +2844,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumPerMonth => '/Month';
 
   @override
+  String get premiumCategoryClinical => 'Clinical & Records';
+
+  @override
+  String get premiumCategoryIntelligence => 'Intelligence & Nutrition';
+
+  @override
+  String get premiumCategoryConnected => 'Connected Care & Family';
+
+  @override
+  String get premiumBadgeIncluded => 'Included';
+
+  @override
+  String get premiumBadgeComingSoon => 'Coming Soon';
+
+  @override
+  String get premiumTrustPrivacyTitle => '100% Private & Encrypted';
+
+  @override
+  String get premiumTrustPrivacySub =>
+      'Your medical records are encrypted on-device. Personal health data is never sold or shared.';
+
+  @override
+  String get premiumTrustCancelTitle => 'Cancel Anytime';
+
+  @override
+  String get premiumTrustCancelSub =>
+      'No lock-in or cancellation fees. Easily manage subscriptions in your app store settings.';
+
+  @override
+  String get premiumFaqSectionTitle => 'Frequently Asked Questions';
+
+  @override
+  String get premiumFaqQ1 => 'What features are included in NuroVed Premium?';
+
+  @override
+  String get premiumFaqA1 =>
+      'Premium gives you access to Family Profiles, Unlimited Document Scanning, AI Health Insights, and Smart Diet Recommendations.';
+
+  @override
+  String get premiumFaqQ2 => 'Can I cancel my subscription at any time?';
+
+  @override
+  String get premiumFaqA2 =>
+      'Yes, you can cancel at any time via your Google Play or App Store account settings before the renewal date.';
+
+  @override
+  String get premiumFaqQ3 => 'Is my health data secure and confidential?';
+
+  @override
+  String get premiumFaqA3 =>
+      'Yes, your medical records are encrypted on-device and in transit. Your personal health information is never sold or shared without your explicit consent.';
+
+  @override
+  String get premiumFaqQ4 => 'How does billing and renewal work?';
+
+  @override
+  String get premiumFaqA4 =>
+      'Subscriptions automatically renew at the chosen frequency (monthly or yearly) unless cancelled at least 24 hours before the period ends.';
+
+  @override
+  String get premiumRestorePurchases => 'Restore Purchases';
+
+  @override
+  String get premiumRestoring => 'Checking subscription status...';
+
+  @override
+  String get premiumRestoreNoActive =>
+      'No active store subscription found for this account.';
+
+  @override
+  String get premiumRestoreSuccess => 'Subscription restored successfully.';
+
+  @override
+  String get premiumActiveBadge => 'Active Premium Member';
+
+  @override
+  String premiumActiveRenewalInfo(String planName) {
+    return 'Your subscription is currently active ($planName).';
+  }
+
+  @override
+  String get premiumManageSubscription => 'Manage Subscription';
+
+  @override
+  String get premiumFreeTierLabel => 'Free';
+
+  @override
+  String get premiumPaidTierLabel => 'Premium';
+
+  @override
   String get reportProblemEmptyDesc =>
       'Any problems you report on this device will be recorded here for local diagnostic tracking.';
 
@@ -2944,4 +3040,769 @@ class AppLocalizationsEn extends AppLocalizations {
   String routineScheduledTime(String time) {
     return 'Scheduled for $time';
   }
+
+  @override
+  String get recordsScanDocumentOption => 'Scan Document';
+
+  @override
+  String get recordsScanDocumentSubtitle =>
+      'Auto edge-detection, multi-page & PDF export';
+
+  @override
+  String get recordsUploadFileSubtitle =>
+      'Upload PDF or image files (max 10MB)';
+
+  @override
+  String get recordsDocumentAttached => 'Document Attached';
+
+  @override
+  String get recordsRemoveDocument => 'Remove Document';
+
+  @override
+  String get recordsOptionalDetails => 'Additional Details (Optional)';
+
+  @override
+  String get scannerTitle => 'Document Scanner';
+
+  @override
+  String get scannerCropTitle => 'Adjust Perspective & Corners';
+
+  @override
+  String get scannerCropSubtitle =>
+      'Drag corner handles to align document boundaries';
+
+  @override
+  String get scannerFilterOriginal => 'Original';
+
+  @override
+  String get scannerFilterGrayscale => 'Grayscale';
+
+  @override
+  String get scannerFilterDocument => 'Clean Document';
+
+  @override
+  String get scannerAddPage => 'Add Page';
+
+  @override
+  String scannerPageCount(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get scannerRetake => 'Retake';
+
+  @override
+  String get scannerDeletePage => 'Delete Page';
+
+  @override
+  String get scannerDone => 'Save Document';
+
+  @override
+  String get scannerProcessing => 'Processing document...';
+
+  @override
+  String get scannerExportPdf => 'Export as Multi-Page PDF';
+
+  @override
+  String get scannerExportImage => 'Export as Image';
+
+  @override
+  String get scannerNoCameraError => 'Camera is not available on this device';
+
+  @override
+  String scannerSinglePageBadge(String size) {
+    return '1 Page • $size';
+  }
+
+  @override
+  String scannerMultiPageBadge(int count, String size) {
+    return '$count Pages • $size';
+  }
+
+  @override
+  String get intelligenceTitle => 'Document Intelligence';
+
+  @override
+  String get intelligenceAnalyzing => 'Analyzing document...';
+
+  @override
+  String get intelligenceExtractingText => 'Extracting text & details...';
+
+  @override
+  String intelligenceSuggestedType(String type) {
+    return 'Suggested category: $type';
+  }
+
+  @override
+  String get intelligenceSwitchType => 'Switch';
+
+  @override
+  String get intelligenceDismiss => 'Dismiss';
+
+  @override
+  String intelligencePatientMismatch(String detectedName) {
+    return 'Document indicates patient name \'$detectedName\'';
+  }
+
+  @override
+  String get intelligenceNoTextFound =>
+      'No readable text detected in this document';
+
+  @override
+  String get intelligenceRetry => 'Retry Analysis';
+
+  @override
+  String get intelligenceSkip => 'Skip';
+
+  @override
+  String get intelligenceDoctorLabel => 'Doctor / Prescriber';
+
+  @override
+  String get intelligenceHospitalLabel => 'Hospital / Clinic';
+
+  @override
+  String get intelligenceAutoExtracted => 'Auto-extracted';
+
+  @override
+  String get intelligenceConfidenceHigh => 'High confidence';
+
+  @override
+  String get intelligenceConfidenceMedium => 'Medium confidence';
+
+  @override
+  String get intelligenceConfidenceLow => 'Low confidence';
+
+  @override
+  String get intelligenceReviewedByYou =>
+      'Review suggestions below before saving';
+
+  @override
+  String get scannerUseScanAndAddRecord => 'Use Scan & Add Record';
+
+  @override
+  String get scannerNoPagesError => 'At least one scanned page is required';
+
+  @override
+  String get scannerAddMorePages => 'Add More Pages';
+
+  @override
+  String get recordsAttentionUrgentTitle => 'Urgent Attention Indicator Found';
+
+  @override
+  String get recordsAttentionUrgentSubtitle =>
+      'An explicit critical marker or urgent instruction was detected in this document.';
+
+  @override
+  String get recordsAttentionReviewTitle => 'Review Recommended';
+
+  @override
+  String get recordsAttentionReviewSubtitle =>
+      'A supported rule identified an abnormal marker or finding requiring follow-up.';
+
+  @override
+  String get recordsAttentionNoneTitle => 'No Rule-Based Alert Detected';
+
+  @override
+  String get recordsAttentionNoneSubtitle =>
+      'No rule-based alert was found. This does not indicate that the report is normal or that the patient is healthy.';
+
+  @override
+  String get recordsAttentionDisclaimer =>
+      'This document organization aid does not constitute a medical diagnosis. Always consult a qualified medical professional for health interpretation.';
+
+  @override
+  String recordsSourceExplanation(String reason) {
+    return 'Trigger: $reason';
+  }
+
+  @override
+  String get recordsClinicalResultsTitle => 'Clinical & Diagnostic Findings';
+
+  @override
+  String get recordsLabResultsTab => 'Lab Tests';
+
+  @override
+  String get recordsMedicationsTab => 'Medications';
+
+  @override
+  String get recordsFindingsTab => 'Diagnoses & Notes';
+
+  @override
+  String get recordsLabTestHeader => 'Test Name';
+
+  @override
+  String get recordsLabValueHeader => 'Result';
+
+  @override
+  String get recordsLabRangeHeader => 'Reference Range';
+
+  @override
+  String get recordsMedDosage => 'Dosage';
+
+  @override
+  String get recordsMedFrequency => 'Frequency';
+
+  @override
+  String get recordsMedDuration => 'Duration';
+
+  @override
+  String get recordsMedInstructions => 'Instructions';
+
+  @override
+  String get recordsPatientUhid => 'UHID / Patient ID';
+
+  @override
+  String get recordsDoctorReg => 'Reg. No.';
+
+  @override
+  String get recordsDoctorSpeciality => 'Speciality';
+
+  @override
+  String get recordsProviderContact => 'Contact Info';
+
+  @override
+  String get recordsIssuingDept => 'Department';
+
+  @override
+  String get recordsOrderingDoctor => 'Ordering Doctor';
+
+  @override
+  String get recordsViewDocumentAction => 'View Document';
+
+  @override
+  String get recordsViewerTitle => 'Document Preview';
+
+  @override
+  String recordsViewerPageIndicator(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get recordsViewerPrevPage => 'Previous Page';
+
+  @override
+  String get recordsViewerNextPage => 'Next Page';
+
+  @override
+  String get recordsViewerZoomIn => 'Zoom In';
+
+  @override
+  String get recordsViewerZoomOut => 'Zoom Out';
+
+  @override
+  String get recordsViewerResetZoom => 'Reset Zoom';
+
+  @override
+  String get recordsViewerLoadError =>
+      'Failed to load document securely. Please check your network and authorization.';
+
+  @override
+  String get recordsViewerRetry => 'Retry Loading';
+
+  @override
+  String get recordsViewerUnauthorized =>
+      'Access denied. You are not authorized to view this document.';
+
+  @override
+  String get recordsDuplicateCandidateTitle => 'Potential Duplicate Document';
+
+  @override
+  String recordsDuplicateCandidateMessage(String details) {
+    return 'A matching document ($details) is already saved. You may still continue if this is distinct.';
+  }
+
+  @override
+  String get recordsProvenanceTitle => 'Data Provenance & Review';
+
+  @override
+  String get recordsProvenanceExtracted => 'Extracted via OCR';
+
+  @override
+  String get recordsProvenanceConfirmed => 'Confirmed by User';
+
+  @override
+  String get recordsProvenanceNeedsReview => 'Needs Review';
+
+  @override
+  String get recordsSummaryTitle => 'Document Summary';
+
+  @override
+  String visitsAttachCountRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Attach $count Records',
+      one: 'Attach 1 Record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsAttachNoRecords => 'Attach Records';
+
+  @override
+  String get visitsRemoveAttachment => 'Remove record attachment';
+
+  @override
+  String visitsRecordsSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records selected',
+      one: '1 record selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsAttachedRecordsSection => 'Attached Records';
+
+  @override
+  String get visitsNoRecordsToAttach => 'No medical records found to attach.';
+
+  @override
+  String get visitsSearchRecordsHint => 'Search records by title or type...';
+
+  @override
+  String get visitsDoctorNameOptional => 'Doctor Name (Optional)';
+
+  @override
+  String get visitsHospitalOptional => 'Hospital / Clinic (Optional)';
+
+  @override
+  String get visitsSpecialtyOptional => 'Specialty (Optional)';
+
+  @override
+  String get accessStatusActive => 'Active';
+
+  @override
+  String get accessStatusPending => 'Pending Acceptance';
+
+  @override
+  String get accessStatusRevoked => 'Revoked';
+
+  @override
+  String get accessStatusExpired => 'Expired';
+
+  @override
+  String accessSharedForPatient(String name) {
+    return 'Shared for $name';
+  }
+
+  @override
+  String get accessHealthcareProvider => 'Healthcare Provider';
+
+  @override
+  String get accessDelegatedCaregiver => 'Delegated Caregiver';
+
+  @override
+  String get accessEditPermissions => 'Edit Permissions';
+
+  @override
+  String get accessSavePermissions => 'Save Permissions';
+
+  @override
+  String get accessPermissionsUpdated => 'Permissions updated successfully';
+
+  @override
+  String accessFailedToUpdate(String error) {
+    return 'Failed to update permissions: $error';
+  }
+
+  @override
+  String accessFailedToRevoke(String error) {
+    return 'Failed to revoke access: $error';
+  }
+
+  @override
+  String accessFailedToGrant(String error) {
+    return 'Failed to grant access: $error';
+  }
+
+  @override
+  String get accessScopeMedicalRecords => 'Medical Records';
+
+  @override
+  String get accessScopeTimeline => 'Health Timeline';
+
+  @override
+  String get accessScopeMedications => 'Medications & Routine';
+
+  @override
+  String get accessScopeProfile => 'Basic Profile';
+
+  @override
+  String get accessAllowed => 'Allowed';
+
+  @override
+  String get accessRestricted => 'Restricted';
+
+  @override
+  String get accessDetailsViewAction => 'View Details';
+
+  @override
+  String get accessPrivacyHeadline => 'Your Records Are 100% Private';
+
+  @override
+  String get accessEmptyStateDesc =>
+      'Nobody currently has access to your medical records or health timeline. Only you can view or grant access to your clinical documents.';
+
+  @override
+  String get accessSecurityShieldBadge => 'Row Level Security Protected';
+
+  @override
+  String get familyCareConnectionTitle => 'Family Care Connection';
+
+  @override
+  String get familyCareConnectionSubtitle =>
+      'Connect with family accounts for coordinated care';
+
+  @override
+  String get familyTabConnections => 'Connections';
+
+  @override
+  String get familyTabRequests => 'Requests';
+
+  @override
+  String get familyTabConnect => 'Connect';
+
+  @override
+  String get familyConnectionsHeader => 'My Family Connections';
+
+  @override
+  String get familyConnectionsSub => 'Mutually connected NuroVed accounts';
+
+  @override
+  String get familyPrimaryAccount => 'Primary Account (Self)';
+
+  @override
+  String familyConnectedDate(String date) {
+    return 'Connected on $date';
+  }
+
+  @override
+  String get familyDisconnect => 'Disconnect';
+
+  @override
+  String get familyDisconnectTitle => 'Disconnect Family Member?';
+
+  @override
+  String familyDisconnectMessage(String name) {
+    return 'Are you sure you want to disconnect from \"$name\"? You will no longer see them in your family circle.';
+  }
+
+  @override
+  String familyDisconnectedSnackbar(String name) {
+    return 'Disconnected from \"$name\".';
+  }
+
+  @override
+  String get familyNoConnectionsTitle => 'No Family Connections Yet';
+
+  @override
+  String get familyNoConnectionsSub =>
+      'Connect with your family members to stay updated on care routines.';
+
+  @override
+  String get familyConnectMemberBtn => 'Connect Family Member';
+
+  @override
+  String get familyIncomingRequestsHeader => 'Incoming Requests';
+
+  @override
+  String get familySentRequestsHeader => 'Sent Requests';
+
+  @override
+  String get familyNoIncomingRequests => 'No incoming connection requests';
+
+  @override
+  String get familyNoSentRequests => 'No pending sent requests';
+
+  @override
+  String get familyAccept => 'Accept';
+
+  @override
+  String get familyDecline => 'Decline';
+
+  @override
+  String get familyCancel => 'Cancel';
+
+  @override
+  String familyRequestFrom(String name) {
+    return 'Request from $name';
+  }
+
+  @override
+  String familyRequestTo(String name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String familyProposedRelation(String relation) {
+    return 'Proposed Relation: $relation';
+  }
+
+  @override
+  String get familyStatusPending => 'Pending';
+
+  @override
+  String get familyStatusAccepted => 'Accepted';
+
+  @override
+  String get familyStatusRejected => 'Declined';
+
+  @override
+  String get familyStatusCancelled => 'Cancelled';
+
+  @override
+  String get familyReciprocalConsentTitle => 'Confirm Mutual Connection';
+
+  @override
+  String familyReciprocalConsentPrompt(String name) {
+    return 'Select your relationship to $name:';
+  }
+
+  @override
+  String get familyReciprocalConsentNotice =>
+      'A Family Care Connection establishes a mutual family relationship. It does NOT grant access to anyone\'s medical records or health timeline.';
+
+  @override
+  String get familyConfirmAndConnect => 'Confirm & Connect';
+
+  @override
+  String familyRequestAcceptedSuccess(String name) {
+    return 'Connected with $name successfully!';
+  }
+
+  @override
+  String get familyRequestDeclinedSuccess => 'Connection request declined.';
+
+  @override
+  String get familyRequestCancelledSuccess => 'Connection request cancelled.';
+
+  @override
+  String get familyFindByUserIdTab => 'NuroVed ID';
+
+  @override
+  String get familyQrCodeTab => 'QR Code';
+
+  @override
+  String get familyEnterNurovedIdHint => 'Enter NuroVed ID (e.g. NV-7890-1234)';
+
+  @override
+  String get familyFindUserBtn => 'Find Account';
+
+  @override
+  String get familyUserFoundHeader => 'Account Found';
+
+  @override
+  String get familySelectRelationPrompt =>
+      'Select relationship to this person:';
+
+  @override
+  String get familySendConnectionRequest => 'Send Connection Request';
+
+  @override
+  String familyRequestSentSuccess(String name) {
+    return 'Connection request sent to $name!';
+  }
+
+  @override
+  String get familySelfConnectError =>
+      'You cannot send a connection request to your own account.';
+
+  @override
+  String get familyDuplicateRequestError =>
+      'A connection request is already pending with this user.';
+
+  @override
+  String get familyAlreadyConnectedError =>
+      'You are already connected with this family member.';
+
+  @override
+  String familyUserNotFoundError(String id) {
+    return 'No registered NuroVed user found with ID: $id';
+  }
+
+  @override
+  String get familyInvalidIdError =>
+      'Please enter a valid NuroVed ID (e.g. NV-XXXX-XXXX)';
+
+  @override
+  String get familyMyQrCode => 'My Family Care QR';
+
+  @override
+  String get familyScanQrCode => 'Scan QR Code';
+
+  @override
+  String get familyQrInstructions =>
+      'Show this QR code to a family member to connect instantly.';
+
+  @override
+  String get familyCopyIdBtn => 'Copy NuroVed ID';
+
+  @override
+  String get familyIdCopiedToast => 'NuroVed ID copied to clipboard!';
+
+  @override
+  String get familyQrScanInstruction =>
+      'Align the family care QR code within the frame to connect.';
+
+  @override
+  String get familyCameraPermissionRequired =>
+      'Camera access is required to scan QR codes.';
+
+  @override
+  String get familyOpenSettings => 'Open Settings';
+
+  @override
+  String get familyMedicalAccessSeparationNotice =>
+      'Medical Access Separation: Family connection does not grant access to medical records. Access must be granted separately under Care Access.';
+
+  @override
+  String get profileMyNurovedId => 'My NuroVed ID';
+
+  @override
+  String get profileCopyId => 'Copy ID';
+
+  @override
+  String get profileShareId => 'Share ID';
+
+  @override
+  String get profileQrShortcut => 'QR Code';
+
+  @override
+  String get profileIdExplanation =>
+      'Share your NuroVed ID with family members so they can find you and send a Family Care Connection request.';
+
+  @override
+  String get profileIdCopiedFeedback => 'NuroVed ID copied to clipboard';
+
+  @override
+  String profileShareMessage(String id) {
+    return 'Connect with me on NuroVed! My NuroVed ID is $id. Open NuroVed > Family Care > Connect to send a connection request.';
+  }
+
+  @override
+  String get profilePrimaryAccountBadge => 'Primary Patient Account';
+
+  @override
+  String get profileSectionPersonal => 'Personal Information';
+
+  @override
+  String get profileSectionFamilyCare => 'Family & Care';
+
+  @override
+  String get profileSectionPreferences => 'Preferences';
+
+  @override
+  String get profileSectionAccountSupport => 'Account & Support';
+
+  @override
+  String get profileFamilyConnectionsTile => 'Family Care Connections';
+
+  @override
+  String profileFamilyConnectionsSubtitle(int count) {
+    return '$count connected members';
+  }
+
+  @override
+  String get profileCareAccessTile => 'Care Access';
+
+  @override
+  String get profileCareAccessSubtitle =>
+      'Manage hospital & caregiver permissions';
+
+  @override
+  String get profileEmergencyCardTile => 'Emergency Medical Card';
+
+  @override
+  String get profileEmergencyCardSubtitle =>
+      'Critical health details for first responders';
+
+  @override
+  String get profileAppPreferencesTile => 'App Settings';
+
+  @override
+  String get profileAppPreferencesSubtitle => 'Units, reminders, preferences';
+
+  @override
+  String get profileDataPrivacyTile => 'Data Privacy';
+
+  @override
+  String get profileDataPrivacySubtitle =>
+      'Security controls & data sovereignty';
+
+  @override
+  String get profileCustomerSupportTile => 'Help & Support';
+
+  @override
+  String get profileCustomerSupportSubtitle =>
+      'Get assistance or contact care team';
+
+  @override
+  String get profileReportProblemTile => 'Report a Problem';
+
+  @override
+  String get profileReportProblemSubtitle => 'Feedback or issue reporting';
+
+  @override
+  String get profilePrivacyPolicyTile => 'Privacy Policy';
+
+  @override
+  String get profileTermsTile => 'Terms of Service';
+
+  @override
+  String get profileLogoutConfirmTitle => 'Log Out?';
+
+  @override
+  String get profileLogoutConfirmMessage =>
+      'Are you sure you want to log out of your NuroVed account?';
+
+  @override
+  String get profileLogoutConfirmButton => 'Log Out';
+
+  @override
+  String get profileLogoutCancelButton => 'Cancel';
+
+  @override
+  String get profileEditAction => 'Edit Profile';
+
+  @override
+  String get profileInitialsFallback => 'P';
+
+  @override
+  String get profileUnassignedId => 'Not assigned';
+
+  @override
+  String get familyScannerPermissionDeniedTitle => 'Camera Permission Required';
+
+  @override
+  String get familyScannerPermissionDeniedBody =>
+      'Camera access is needed to scan your family member\'s NuroVed QR code.';
+
+  @override
+  String get familyScannerGrantPermission => 'Grant Permission';
+
+  @override
+  String get familyScannerCameraUnavailable =>
+      'Camera preview is unavailable on this device.';
+
+  @override
+  String get familyInvalidQrError => 'Invalid or unrecognized NuroVed QR code.';
+
+  @override
+  String get familyUnsupportedQrVersionError =>
+      'This QR code version is not supported. Please update NuroVed.';
+
+  @override
+  String get familySelfConnectionError =>
+      'You cannot connect with your own account.';
+
+  @override
+  String get familyRequestAlreadyPendingError =>
+      'A connection request is already pending with this user.';
+
+  @override
+  String get familyConnectedAccountBadge => 'Connected Account';
 }

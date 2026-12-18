@@ -15,8 +15,13 @@ import '../../home/controllers/home_controller.dart';
 /// Screen for barcode food scanning using camera and verified Open Food Facts lookup.
 class FoodScannerScreen extends StatefulWidget {
   final NutritionService? nutritionService;
+  final DateTime Function()? clock;
 
-  const FoodScannerScreen({super.key, this.nutritionService});
+  const FoodScannerScreen({
+    super.key,
+    this.nutritionService,
+    this.clock,
+  });
 
   @override
   State<FoodScannerScreen> createState() => FoodScannerScreenState();
@@ -26,6 +31,13 @@ class FoodScannerScreenState extends State<FoodScannerScreen>
     with WidgetsBindingObserver {
   late final NutritionService _nutritionService;
   late final MobileScannerController _scannerController;
+  late final DateTime Function() _clock;
+
+  static const Duration cameraBarcodeCooldown = Duration(milliseconds: 2500);
+  static final RegExp _numericOnlyRegex = RegExp(r'^[0-9]+$');
+
+  String? _lastScannedBarcode;
+  DateTime? _lastScannedAt;
 
   DialogRoute<void>? _loadingDialogRoute;
   bool _isProcessing = false;
@@ -41,12 +53,21 @@ class FoodScannerScreenState extends State<FoodScannerScreen>
   bool get isLoadingDialogVisible => _loadingDialogRoute?.isActive ?? false;
 
   @visibleForTesting
-  Future<void> handleBarcode(String barcode) => _handleBarcode(barcode);
+  String? get lastScannedBarcode => _lastScannedBarcode;
+
+  @visibleForTesting
+  bool isCameraCooldownActive(String barcode) =>
+      _isCameraCooldownActive(barcode.trim());
+
+  @visibleForTesting
+  Future<void> handleBarcode(String barcode, {bool isFromCamera = false}) =>
+      _handleBarcode(barcode, isFromCamera: isFromCamera);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _clock = widget.clock ?? DateTime.now;
     _nutritionService =
         widget.nutritionService ?? OpenFoodFactsNutritionService();
     _scannerController = MobileScannerController(
@@ -158,11 +179,39 @@ class FoodScannerScreenState extends State<FoodScannerScreen>
     }
   }
 
-  Future<void> _handleBarcode(String rawBarcode) async {
+  bool _isCameraCooldownActive(String barcode) {
+    if (_lastScannedBarcode != barcode) return false;
+    final lastAt = _lastScannedAt;
+    if (lastAt == null) return false;
+    return _clock().difference(lastAt) < cameraBarcodeCooldown;
+  }
+
+  static bool isValidBarcodeFormat(String barcode) {
+    final sanitized = barcode.trim();
+    if (sanitized.isEmpty) return false;
+    if (!_numericOnlyRegex.hasMatch(sanitized)) return false;
+    if (sanitized.length < 8 || sanitized.length > 14) return false;
+    return true;
+  }
+
+  Future<void> _handleBarcode(
+    String rawBarcode, {
+    bool isFromCamera = false,
+  }) async {
     final barcode = rawBarcode.trim();
     if (barcode.isEmpty || _isProcessing || !mounted) return;
 
+    if (isFromCamera && _isCameraCooldownActive(barcode)) {
+      return;
+    }
+
+    if (!isValidBarcodeFormat(barcode)) {
+      return;
+    }
+
     _isProcessing = true;
+    _lastScannedBarcode = barcode;
+    _lastScannedAt = _clock();
     if (mounted) {
       setState(() {});
     }
@@ -194,6 +243,8 @@ class FoodScannerScreenState extends State<FoodScannerScreen>
     }
 
     if (!mounted) {
+      _lastScannedBarcode = barcode;
+      _lastScannedAt = _clock();
       _isProcessing = false;
       return;
     }
@@ -221,6 +272,8 @@ class FoodScannerScreenState extends State<FoodScannerScreen>
         }
       }
     } finally {
+      _lastScannedBarcode = barcode;
+      _lastScannedAt = _clock();
       if (mounted) {
         setState(() {
           _isProcessing = false;
@@ -426,7 +479,7 @@ class FoodScannerScreenState extends State<FoodScannerScreen>
                       }
 
                       Navigator.pop(sheetCtx);
-                      _handleBarcode(input);
+                      _handleBarcode(input, isFromCamera: false);
                     },
                     child: Text(
                       context.l10n.foodScannerLookUpProduct,
@@ -501,12 +554,12 @@ class FoodScannerScreenState extends State<FoodScannerScreen>
                               for (final barcode in barcodes) {
                                 final rawValue = barcode.rawValue;
                                 if (rawValue != null && rawValue.isNotEmpty) {
-                                  _handleBarcode(rawValue);
+                                  _handleBarcode(rawValue, isFromCamera: true);
                                   break;
                                 }
                               }
                             },
-                            errorBuilder: (context, error, child) {
+                            errorBuilder: (context, error) {
                               WidgetsBinding.instance.addPostFrameCallback((_) {
                                 if (mounted && !_isCameraDeniedOrUnavailable) {
                                   setState(() {

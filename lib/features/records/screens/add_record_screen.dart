@@ -1,46 +1,95 @@
+import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:nuroved_patient/core/constants/app_assets.dart';
 import 'package:nuroved_patient/core/localization/app_localizations_extension.dart';
+import 'package:nuroved_patient/core/services/intelligence/document_analysis_result.dart';
+import 'package:nuroved_patient/core/services/intelligence/document_intelligence_service.dart';
+import 'package:nuroved_patient/core/services/scanner/document_scanner_service.dart';
 import 'package:nuroved_patient/core/theme/app_colors.dart';
+import 'package:nuroved_patient/core/utils/app_logger.dart';
 import 'package:nuroved_patient/core/utils/platform_file.dart';
 import 'package:nuroved_patient/core/utils/validators.dart';
 import 'package:nuroved_patient/features/profile/controllers/profile_controller.dart';
 import 'package:nuroved_patient/features/records/controllers/records_controller.dart';
+import 'package:nuroved_patient/features/records/screens/document_scanner_screen.dart';
 import 'package:nuroved_patient/features/records/screens/record_success_screen.dart';
+import 'package:nuroved_patient/features/records/widgets/document_intelligence_card.dart';
 
 import '../../home/controllers/home_controller.dart';
 
 class AddRecordScreen extends StatefulWidget {
-  const AddRecordScreen({super.key});
+  final AppPlatformFile? initialFile;
+  final String? initialProfileName;
+  final String? initialRecordType;
+  final DocumentScannerService? scannerService;
+
+  const AddRecordScreen({
+    super.key,
+    this.initialFile,
+    this.initialProfileName,
+    this.initialRecordType,
+    this.scannerService,
+  });
 
   @override
   State<AddRecordScreen> createState() => _AddRecordScreenState();
 }
 
 class _AddRecordScreenState extends State<AddRecordScreen> {
+  // 3 Primary Steps State
   bool _isProfileExpanded = false;
-  bool _isTypeExpanded = false;
   String _selectedProfileName = "";
+
+  bool _isTypeExpanded = false;
   String _selectedRecordType = "";
-  bool _isDateExpanded = false;
+
+  bool _isFileExpanded = true;
+  AppPlatformFile? _pickedPlatformFile;
+
+  // Document Intelligence Analysis State
+  DocumentAnalysisResult _analysisResult = DocumentAnalysisResult.idle();
+  String? _analyzedFileSignature;
+  bool _dismissCategorySuggestion = false;
+  String? _currentAnalysisStage;
+  int? _currentAnalysisPage;
+  int? _totalAnalysisPages;
+
+  // Optional Details State
   bool _isDetailsExpanded = false;
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
-  bool _isFileExpanded = false;
-  AppPlatformFile? _pickedPlatformFile;
-  String _fileName = "Upload Your Record Document";
+  final TextEditingController _doctorController = TextEditingController();
+  final TextEditingController _hospitalController = TextEditingController();
+  DateTime? _selectedDate;
+  bool _isDateUserModified = false;
 
-  DateTime _selectedDate = DateTime.now();
-  String get _formattedDate =>
-      "${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}";
+  String get _formattedDate => _selectedDate != null
+      ? "${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}"
+      : "Select date (optional)";
 
   @override
   void initState() {
     super.initState();
-    _selectedProfileName = "";
+    _selectedProfileName = widget.initialProfileName ?? "";
+    _selectedRecordType = widget.initialRecordType ?? "";
+    if (widget.initialFile != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _handleSelectedDocument(widget.initialFile!);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descController.dispose();
+    _doctorController.dispose();
+    _hospitalController.dispose();
+    super.dispose();
   }
 
   Future<void> _saveRecord() async {
@@ -51,17 +100,10 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       return;
     }
 
-    if (_titleController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.recordsEnterTitlePrompt)),
-      );
-      return;
-    }
-
     if (_pickedPlatformFile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.recordsAttachPrompt)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.recordsAttachPrompt)));
       return;
     }
 
@@ -70,14 +112,40 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       return;
     }
 
+    final safeRecordType = _selectedRecordType.isEmpty
+        ? 'Medical Record'
+        : _selectedRecordType;
+    final safeTitle = _titleController.text.trim().isNotEmpty
+        ? _titleController.text.trim()
+        : '$safeRecordType (${_pickedPlatformFile!.sanitizedName})';
+
+    final String recordDate;
+    if (_isDateUserModified && _selectedDate != null) {
+      recordDate = _selectedDate!.toIso8601String().split('T')[0];
+    } else if (_analysisResult.clinicalData?.reportDate != null) {
+      recordDate = _analysisResult.clinicalData!.reportDate!
+          .toIso8601String()
+          .split('T')[0];
+    } else {
+      recordDate = '';
+    }
+
     final result = await recordsCtrl.uploadAndSaveRecord(
-      title: _titleController.text.trim(),
-      recordType: _selectedRecordType.isEmpty
-          ? 'Medical Record'
-          : _selectedRecordType,
-      date: _selectedDate.toIso8601String(),
-      description: _descController.text.trim(),
+      title: safeTitle,
+      recordType: safeRecordType,
+      date: recordDate,
+      doctorName: _doctorController.text.trim().isNotEmpty
+          ? _doctorController.text.trim()
+          : null,
+      hospitalName: _hospitalController.text.trim().isNotEmpty
+          ? _hospitalController.text.trim()
+          : null,
+      description: _descController.text.trim().isNotEmpty
+          ? _descController.text.trim()
+          : null,
       file: _pickedPlatformFile!,
+      extractedData: _analysisResult.clinicalData,
+      fileHash: _analysisResult.clinicalData?.fileHash,
     );
 
     if (!mounted) return;
@@ -104,72 +172,240 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
   }
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
-      withData: true,
-    );
-
-    if (result != null && result.files.isNotEmpty) {
-      final file = result.files.single;
-      final platformFile = await AppPlatformFile.fromPlatformFile(file);
-
-      // Validate format, 10MB limit, and magic bytes signature
-      final validationError = Validators.validateMedicalDocument(
-        fileName: platformFile.name,
-        byteLength: platformFile.size,
-        bytes: platformFile.bytes,
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+        withData: true,
       );
-      if (validationError != null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(validationError),
-              backgroundColor: Colors.red[700],
-            ),
-          );
-        }
-        return;
-      }
 
-      setState(() {
-        _pickedPlatformFile = platformFile;
-        _fileName = platformFile.name;
-        _isFileExpanded = false;
-      });
+      if (result != null && result.files.isNotEmpty) {
+        final file = result.files.single;
+        final platformFile = await AppPlatformFile.fromPlatformFile(file);
+        _handleSelectedDocument(platformFile);
+      }
+    } catch (e, stack) {
+      AppLogger.error('[AddRecordScreen] Pick file error', e, stack);
     }
   }
 
-  Future<void> _takePhoto() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+  Future<void> _startDocumentScan() async {
+    // 1. Attempt native hardware scanner (Google ML Kit on Android / VisionKit on iOS)
+    final scannerService = widget.scannerService ?? DocumentScannerService();
+    final List<String>? nativePictures = await scannerService
+        .scanNativeDocuments();
 
-    if (photo != null) {
-      final platformFile = await AppPlatformFile.fromXFile(photo);
+    if (nativePictures != null && nativePictures.isNotEmpty) {
+      try {
+        if (!mounted) return;
 
-      final validationError = Validators.validateMedicalDocument(
-        fileName: platformFile.name,
-        byteLength: platformFile.size,
-        bytes: platformFile.bytes,
-      );
-      if (validationError != null) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(validationError),
-              backgroundColor: Colors.red[700],
+        // Open in-app scanner with native scans loaded for preview, filters, and PDF export
+        final AppPlatformFile? result = await Navigator.of(context)
+            .push<AppPlatformFile>(
+              MaterialPageRoute(
+                builder: (context) => DocumentScannerScreen(
+                  initialPagePaths: nativePictures,
+                  initialProfileName: _selectedProfileName,
+                  initialRecordType: _selectedRecordType,
+                  scannerService: widget.scannerService,
+                ),
+              ),
+            );
+
+        if (result != null) {
+          _handleSelectedDocument(result);
+        }
+      } catch (e, stack) {
+        AppLogger.error(
+          '[AddRecordScreen] Error during document scanning route',
+          e,
+          stack,
+        );
+      } finally {
+        await _deleteTempScanFiles(nativePictures);
+      }
+    } else {
+      if (!mounted) return;
+
+      // Fall back to in-app scanner studio
+      final AppPlatformFile? result = await Navigator.of(context)
+          .push<AppPlatformFile>(
+            MaterialPageRoute(
+              builder: (context) => DocumentScannerScreen(
+                initialProfileName: _selectedProfileName,
+                initialRecordType: _selectedRecordType,
+                scannerService: widget.scannerService,
+              ),
             ),
           );
-        }
-        return;
+
+      if (result != null) {
+        _handleSelectedDocument(result);
       }
+    }
+  }
+
+  Future<void> _deleteTempScanFiles(List<String> paths) async {
+    for (final path in paths) {
+      try {
+        final file = File(path);
+        if (file.existsSync()) {
+          file.deleteSync();
+        }
+      } catch (e, stack) {
+        AppLogger.warning(
+          '[AddRecordScreen] Failed to delete temporary native scan file',
+          e,
+          stack,
+        );
+      }
+    }
+  }
+
+  void _handleSelectedDocument(AppPlatformFile platformFile) {
+    // Validate format, 10MB limit, and magic bytes signature
+    final validationError = Validators.validateMedicalDocument(
+      fileName: platformFile.name,
+      byteLength: platformFile.size,
+      bytes: platformFile.bytes,
+    );
+    if (validationError != null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(validationError),
+            backgroundColor: Colors.red[700],
+          ),
+        );
+      }
+      return;
+    }
+
+    setState(() {
+      _pickedPlatformFile = platformFile;
+    });
+
+    // Initiate asynchronous on-device document intelligence analysis
+    _analyzeCurrentDocument();
+  }
+
+  Future<void> _analyzeCurrentDocument({bool force = false}) async {
+    final file = _pickedPlatformFile;
+    if (file == null) return;
+
+    final signature = '${file.name}_${file.size}';
+    if (!force && _analyzedFileSignature == signature) {
+      return; // Deduplicate analysis
+    }
+
+    _analyzedFileSignature = signature;
+    _dismissCategorySuggestion = false;
+
+    setState(() {
+      _currentAnalysisStage = 'Preparing document...';
+      _currentAnalysisPage = null;
+      _totalAnalysisPages = null;
+      _analysisResult = DocumentAnalysisResult.analyzing();
+    });
+
+    try {
+      final result = await DocumentIntelligenceService.instance.analyzeDocument(
+        file,
+        selectedProfileName: _selectedProfileName,
+        onProgress: (stage, {currentPage, totalPages}) {
+          if (mounted) {
+            setState(() {
+              _currentAnalysisStage = stage;
+              _currentAnalysisPage = currentPage;
+              _totalAnalysisPages = totalPages;
+            });
+          }
+        },
+      );
+
+      if (!mounted || _pickedPlatformFile != file) return;
 
       setState(() {
-        _pickedPlatformFile = platformFile;
-        _fileName = platformFile.name;
-        _isFileExpanded = false;
+        _analysisResult = result;
+
+        // Smart prefill without overwriting user manual inputs
+        if (result.metadata.suggestedTitle != null &&
+            _titleController.text.trim().isEmpty) {
+          _titleController.text = result.metadata.suggestedTitle!;
+        }
+
+        if (result.metadata.documentDate != null && !_isDateUserModified) {
+          _selectedDate = result.metadata.documentDate;
+        }
+
+        if (result.metadata.doctorName != null &&
+            _doctorController.text.trim().isEmpty) {
+          _doctorController.text = result.metadata.doctorName!;
+        }
+
+        if (result.metadata.providerName != null &&
+            _hospitalController.text.trim().isEmpty) {
+          _hospitalController.text = result.metadata.providerName!;
+        }
+
+        if (result.metadata.shortDescription != null &&
+            _descController.text.trim().isEmpty) {
+          _descController.text = result.metadata.shortDescription!;
+        }
       });
+
+      // Check for duplicate candidates (informational only; never blocks or auto-deletes)
+      final candidate = RecordsController().findDuplicateCandidate(
+        fileHash: result.clinicalData?.fileHash,
+        fileName: file.name,
+        fileSize: file.size,
+        title: result.metadata.suggestedTitle,
+        date: result.metadata.documentDate?.toIso8601String(),
+      );
+      if (candidate != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n.recordsDuplicateCandidateMessage(
+                '${candidate.title} • ${candidate.date.split("T")[0]}',
+              ),
+            ),
+            backgroundColor: Colors.amber.shade800,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e, stack) {
+      AppLogger.warning(
+        '[AddRecordScreen] On-device document analysis encountered an error',
+        e,
+        stack,
+      );
+      if (mounted && _pickedPlatformFile == file) {
+        setState(() {
+          _analysisResult = DocumentAnalysisResult.failed(
+            'Document analysis unavailable. You can enter details manually.',
+          );
+        });
+      }
     }
+  }
+
+  void _removeAttachedDocument() {
+    setState(() {
+      _pickedPlatformFile = null;
+      _analysisResult = DocumentAnalysisResult.idle();
+      _analyzedFileSignature = null;
+      _dismissCategorySuggestion = false;
+    });
+  }
+
+  String _formatFileSize(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    }
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
   @override
@@ -212,17 +448,23 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                     ),
                     child: Column(
                       children: [
+                        // STEP 1: Profiles
                         _buildProfileSelectionCard(
                           profileController.familyMembers,
                         ),
+
+                        // STEP 2: Record Type
                         _buildRecordTypeSelectionCard(),
-                        _buildDateSelectionCard(),
-                        _buildDetailsInputCard(),
+
+                        // STEP 3: Record File (Scan or Upload) + Intelligence Card
                         _buildFileUploadCard(),
-                        const SizedBox(height: 40),
+
+                        // Optional collapsible details accordion
+                        _buildOptionalDetailsCard(),
+
+                        const SizedBox(height: 30),
                         _buildSaveButtonWidget(),
-                        const SizedBox(height: 20),
-                        const SizedBox(height: 150),
+                        const SizedBox(height: 100),
                       ],
                     ),
                   ),
@@ -275,7 +517,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 40), // Balance the back button
+              const SizedBox(width: 40),
             ],
           ),
           const SizedBox(height: 10),
@@ -289,6 +531,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     );
   }
 
+  // STEP 1: Profiles
   Widget _buildProfileSelectionCard(List<Map<String, dynamic>> familyMembers) {
     final selectedMember = familyMembers.firstWhere(
       (m) => m['name'] == _selectedProfileName,
@@ -485,6 +728,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     }
   }
 
+  // STEP 2: Record Type
   Widget _buildRecordTypeSelectionCard() {
     final List<String> types = [
       "Medical Records",
@@ -509,7 +753,6 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       ),
       child: Column(
         children: [
-          // Header (Clickable)
           GestureDetector(
             onTap: () => setState(() => _isTypeExpanded = !_isTypeExpanded),
             child: Padding(
@@ -569,8 +812,6 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
               ),
             ),
           ),
-
-          // Expanded List View
           if (_isTypeExpanded)
             Padding(
               padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
@@ -580,7 +821,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                   return GestureDetector(
                     onTap: () => setState(() {
                       _selectedRecordType = type;
-                      _isTypeExpanded = false; // Collapse after selection
+                      _isTypeExpanded = false;
                     }),
                     child: Container(
                       width: double.infinity,
@@ -628,7 +869,10 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     );
   }
 
-  Widget _buildDateSelectionCard() {
+  // STEP 3: Record File (Scan or Upload) + Intelligence Card
+  Widget _buildFileUploadCard() {
+    final hasFile = _pickedPlatformFile != null;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.only(bottom: 15),
@@ -645,9 +889,8 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       ),
       child: Column(
         children: [
-          // Header (Clickable)
           GestureDetector(
-            onTap: () => setState(() => _isDateExpanded = !_isDateExpanded),
+            onTap: () => setState(() => _isFileExpanded = !_isFileExpanded),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
               child: Row(
@@ -657,17 +900,16 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.surfaceWhite,
                       borderRadius: BorderRadius.circular(15),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 4,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
                     ),
-                    child: const Icon(
-                      Icons.calendar_month_rounded,
-                      color: Color(0xFF2C4E4E),
+                    child: Icon(
+                      hasFile
+                          ? (_pickedPlatformFile!.isPdf
+                                ? Icons.picture_as_pdf
+                                : Icons.image)
+                          : Icons.file_present_outlined,
+                      color: hasFile
+                          ? AppColors.primaryTeal
+                          : const Color(0xFF2C4E4E),
                       size: 24,
                     ),
                   ),
@@ -677,7 +919,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          context.l10n.recordsDateLabel,
+                          context.l10n.recordsRecordFile,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
@@ -685,19 +927,26 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                           ),
                         ),
                         Text(
-                          _isDateExpanded
-                              ? context.l10n.recordsSelectDatePrompt
-                              : "${context.l10n.routineSelectedProfile}: $_formattedDate",
-                          style: const TextStyle(
-                            color: AppColors.textGrey,
+                          hasFile
+                              ? _pickedPlatformFile!.sanitizedName
+                              : context.l10n.recordsUploadDocumentPrompt,
+                          style: TextStyle(
+                            color: hasFile
+                                ? AppColors.primaryTeal
+                                : AppColors.textGrey,
                             fontSize: 11,
+                            fontWeight: hasFile
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
                   Icon(
-                    _isDateExpanded
+                    _isFileExpanded
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
                   ),
@@ -705,89 +954,564 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
               ),
             ),
           ),
-
-          // Expanded Calendar View
-          if (_isDateExpanded)
-            Container(
-              margin: const EdgeInsets.fromLTRB(15, 0, 15, 15),
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceWhite,
-                borderRadius: BorderRadius.circular(15),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
+          if (_isFileExpanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 0, 15, 18),
+              child: Column(
+                children: [
+                  hasFile
+                      ? _buildAttachedDocumentView()
+                      : _buildCaptureOptions(),
+                  if (hasFile)
+                    DocumentIntelligenceCard(
+                      result: _analysisResult,
+                      currentSelectedRecordType: _selectedRecordType,
+                      stageMessage: _currentAnalysisStage,
+                      currentPage: _currentAnalysisPage,
+                      totalPages: _totalAnalysisPages,
+                      onSwitchCategory: (newType) {
+                        setState(() {
+                          _selectedRecordType = newType;
+                          _dismissCategorySuggestion = true;
+                        });
+                      },
+                      onRetry: () => _analyzeCurrentDocument(force: true),
+                      onDismissSuggestion: () =>
+                          setState(() => _dismissCategorySuggestion = true),
+                      isCategorySuggestionDismissed: _dismissCategorySuggestion,
+                      onSkip: () => setState(
+                        () => _analysisResult = DocumentAnalysisResult.idle(),
+                      ),
+                    ),
                 ],
-              ),
-              child: Theme(
-                data: Theme.of(context).copyWith(
-                  scaffoldBackgroundColor: AppColors.surfaceWhite,
-                  colorScheme: const ColorScheme.light(
-                    primary: AppColors.primaryTeal,
-                    onPrimary: AppColors.white,
-                    onSurface: Color(0xFF1E293B),
-                  ),
-                  datePickerTheme: DatePickerThemeData(
-                    dayShape: WidgetStateProperty.all(const CircleBorder()),
-                    dayBackgroundColor: WidgetStateProperty.resolveWith((
-                      states,
-                    ) {
-                      if (states.contains(WidgetState.selected)) {
-                        return AppColors.primaryTeal;
-                      }
-                      return null;
-                    }),
-                    dayForegroundColor: WidgetStateProperty.resolveWith((
-                      states,
-                    ) {
-                      if (states.contains(WidgetState.selected)) {
-                        return AppColors.white;
-                      }
-                      return const Color(0xFF1E293B);
-                    }),
-                    headerForegroundColor: const Color(0xFF1E293B),
-                    headerHeadlineStyle: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                      color: Color(0xFF1E293B),
-                    ),
-                  ),
-                  textTheme: const TextTheme(
-                    titleMedium: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: Color(0xFF1E293B),
-                    ),
-                    bodyLarge: TextStyle(
-                      color: Color(0xFF1E293B),
-                      fontWeight: FontWeight.bold,
-                    ),
-                    bodySmall: TextStyle(
-                      color: Color(0xFF1E293B),
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-                child: SizedBox(
-                  height: 300,
-                  child: CalendarDatePicker(
-                    initialDate: _selectedDate,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                    onDateChanged: (date) {
-                      setState(() {
-                        _selectedDate = date;
-                        _isDateExpanded = false;
-                      });
-                    },
-                  ),
-                ),
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCaptureOptions() {
+    return Column(
+      children: [
+        // 1. Scan Document Option
+        GestureDetector(
+          onTap: _startDocumentScan,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.primaryTeal.withValues(alpha: 0.35),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.mintBackground,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.document_scanner_outlined,
+                    color: AppColors.primaryTeal,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.recordsScanDocumentOption,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: Color(0xFF2C4E4E),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        context.l10n.recordsScanDocumentSubtitle,
+                        style: const TextStyle(
+                          color: AppColors.textGrey,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: AppColors.primaryTeal,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // 2. Upload Files Option
+        GestureDetector(
+          onTap: _pickFile,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.grey.withValues(alpha: 0.2),
+                width: 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.upload_file_outlined,
+                    color: Color(0xFF475569),
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.l10n.recordsUploadFilesOption,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: Color(0xFF2C4E4E),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        context.l10n.recordsUploadFileSubtitle,
+                        style: const TextStyle(
+                          color: AppColors.textGrey,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: Colors.grey,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAttachedDocumentView() {
+    final file = _pickedPlatformFile!;
+    final sizeFormatted = _formatFileSize(file.size);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppColors.primaryTeal.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.mintBackground,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  file.isPdf ? Icons.picture_as_pdf : Icons.image,
+                  color: AppColors.primaryTeal,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      file.sanitizedName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Color(0xFF2C4E4E),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.navyGreen,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            sizeFormatted,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.darkTeal,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.check_circle,
+                          color: AppColors.primaryTeal,
+                          size: 14,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          context.l10n.recordsDocumentAttached,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.primaryTeal,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: _removeAttachedDocument,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                  size: 20,
+                ),
+                tooltip: context.l10n.recordsRemoveDocument,
+              ),
+            ],
+          ),
+          const Divider(height: 20, thickness: 0.8),
+          // Replace document actions
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              TextButton.icon(
+                onPressed: _startDocumentScan,
+                icon: const Icon(
+                  Icons.document_scanner_outlined,
+                  size: 16,
+                  color: AppColors.primaryTeal,
+                ),
+                label: Text(
+                  context.l10n.recordsScanDocumentOption,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.primaryTeal,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(width: 1, height: 16, color: Colors.grey.shade300),
+              TextButton.icon(
+                onPressed: _pickFile,
+                icon: const Icon(
+                  Icons.upload_file_outlined,
+                  size: 16,
+                  color: AppColors.primaryTeal,
+                ),
+                label: Text(
+                  context.l10n.recordsUploadFilesOption,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.primaryTeal,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Optional Details Collapsible Accordion (Date, Custom Title, Doctor, Hospital, Notes)
+  Widget _buildOptionalDetailsCard() {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: AppColors.navyGreen,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 6,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          GestureDetector(
+            onTap: () =>
+                setState(() => _isDetailsExpanded = !_isDetailsExpanded),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceWhite,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: const Icon(
+                      Icons.tune_outlined,
+                      color: Color(0xFF2C4E4E),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.recordsOptionalDetails,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: Color(0xFF2C4E4E),
+                          ),
+                        ),
+                        Text(
+                          _titleController.text.isNotEmpty
+                              ? '$_formattedDate • ${_titleController.text}'
+                              : '$_formattedDate • ${context.l10n.recordsEnterTitleAndDescription}',
+                          style: const TextStyle(
+                            color: AppColors.textGrey,
+                            fontSize: 11,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    _isDetailsExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_isDetailsExpanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Date Picker Row
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_month_outlined,
+                              color: AppColors.primaryTeal,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              context.l10n.recordsDateLabel,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: Color(0xFF2C4E4E),
+                              ),
+                            ),
+                          ],
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: _selectedDate ?? DateTime.now(),
+                              firstDate: DateTime(1980),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 7),
+                              ),
+                            );
+                            if (picked != null) {
+                              setState(() {
+                                _selectedDate = picked;
+                                _isDateUserModified = true;
+                              });
+                            }
+                          },
+                          child: Text(
+                            _formattedDate,
+                            style: const TextStyle(
+                              color: AppColors.primaryTeal,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Title Field (Optional)
+                  _buildStyledTextField(
+                    controller: _titleController,
+                    hint: context.l10n.recordsEnterRecordTitleHint,
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Doctor / Prescriber Field (Optional)
+                  _buildStyledTextField(
+                    controller: _doctorController,
+                    hint: context.l10n.intelligenceDoctorLabel,
+                    prefixIcon: Icons.person_outline,
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Hospital / Clinic Field (Optional)
+                  _buildStyledTextField(
+                    controller: _hospitalController,
+                    hint: context.l10n.intelligenceHospitalLabel,
+                    prefixIcon: Icons.local_hospital_outlined,
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Description / Notes Field (Optional)
+                  _buildStyledTextField(
+                    controller: _descController,
+                    hint: context.l10n.recordsEnterRecordDescriptionHint,
+                    maxLines: 3,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStyledTextField({
+    required TextEditingController controller,
+    required String hint,
+    IconData? prefixIcon,
+    int maxLines = 1,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        maxLines: maxLines,
+        onChanged: (value) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: hint,
+          prefixIcon: prefixIcon != null
+              ? Icon(prefixIcon, color: AppColors.primaryTeal, size: 18)
+              : null,
+          hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 14,
+          ),
+          border: InputBorder.none,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCollapseButton(VoidCallback onTap) {
+    return SizedBox(
+      width: double.infinity,
+      height: 45,
+      child: ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.darkTeal,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: Text(
+          context.l10n.recordsSelectProfile,
+          style: const TextStyle(color: Colors.white),
+        ),
       ),
     );
   }
@@ -860,307 +1584,6 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildCollapseButton(VoidCallback onTap) {
-    return SizedBox(
-      width: double.infinity,
-      height: 45,
-      child: ElevatedButton(
-        onPressed: onTap,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.darkTeal,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Text(
-          context.l10n.recordsSelectProfile,
-          style: const TextStyle(color: Colors.white),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailsInputCard() {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      margin: const EdgeInsets.only(bottom: 15),
-      decoration: BoxDecoration(
-        color: AppColors.navyGreen,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 6,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Header (Clickable)
-          GestureDetector(
-            onTap: () =>
-                setState(() => _isDetailsExpanded = !_isDetailsExpanded),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceWhite,
-                      borderRadius: BorderRadius.circular(15),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 4,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      AppAssets.docIcon,
-                      height: 24,
-                      width: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 15),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.recordsTitleAndDescription,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                            color: Color(0xFF2C4E4E),
-                          ),
-                        ),
-                        Text(
-                          _titleController.text.isEmpty
-                              ? context.l10n.recordsEnterTitleAndDescription
-                              : _titleController.text,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textGrey,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    _isDetailsExpanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Expanded Input Fields
-          if (_isDetailsExpanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
-              child: Column(
-                children: [
-                  // Title Field
-                  _buildStyledTextField(
-                    controller: _titleController,
-                    hint: context.l10n.recordsEnterRecordTitleHint,
-                  ),
-                  const SizedBox(height: 15),
-                  // Description Field
-                  _buildStyledTextField(
-                    controller: _descController,
-                    hint: context.l10n.recordsEnterRecordDescriptionHint,
-                    maxLines: 3,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStyledTextField({
-    required TextEditingController controller,
-    required String hint,
-    int maxLines = 1,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: TextField(
-        controller: controller,
-        maxLines: maxLines,
-        onChanged: (value) => setState(() {}),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 15,
-          ),
-          border: InputBorder.none,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFileUploadCard() {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      margin: const EdgeInsets.only(bottom: 15),
-      decoration: BoxDecoration(
-        color: AppColors.navyGreen,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 6,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          GestureDetector(
-            onTap: () => setState(() => _isFileExpanded = !_isFileExpanded),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceWhite,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Image.asset(
-                      AppAssets.docIcon,
-                      height: 24,
-                      width: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 15),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.recordsRecordFile,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                            color: Color(0xFF2C4E4E),
-                          ),
-                        ),
-                        Text(
-                          _fileName == "Upload Your Record Document"
-                              ? context.l10n.recordsUploadDocumentPrompt
-                              : _fileName,
-                          style: TextStyle(
-                            color: _pickedPlatformFile != null
-                                ? AppColors.primaryTeal
-                                : AppColors.textGrey,
-                            fontSize: 11,
-                            fontWeight: _pickedPlatformFile != null
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    _isFileExpanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (_isFileExpanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(15, 0, 15, 20),
-              child: Column(
-                children: [
-                  _buildUploadOption(
-                    icon: Icons.unarchive_outlined,
-                    label: context.l10n.recordsUploadFilesOption,
-                    onTap: _pickFile,
-                  ),
-                  const SizedBox(height: 12),
-                  _buildUploadOption(
-                    icon: Icons.camera_alt_outlined,
-                    label: context.l10n.recordsClickPhotoOption,
-                    onTap: _takePhoto,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildUploadOption({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.black, size: 22),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: Colors.black,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

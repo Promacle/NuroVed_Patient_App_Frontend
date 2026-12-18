@@ -141,7 +141,7 @@ class FakeVisitsRepository implements VisitsRepository {
       );
     }
 
-    if (visit.relatedRecordIds.isEmpty) {
+    if (visit.relatedRecordIds.isEmpty && (visit.sourceRecordId == null || visit.sourceRecordId!.isEmpty)) {
       return const Result.success([]);
     }
 
@@ -152,7 +152,9 @@ class FakeVisitsRepository implements VisitsRepository {
       if (allRecordsResult.isSuccess) {
         final allRecords = allRecordsResult.dataOrNull ?? [];
         final matched = allRecords
-            .where((r) => visit.relatedRecordIds.contains(r.id))
+            .where((r) =>
+                visit.relatedRecordIds.contains(r.id) ||
+                (visit.sourceRecordId != null && visit.sourceRecordId == r.id))
             .toList();
         return Result.success(matched);
       }

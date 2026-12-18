@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:nuroved_patient/core/localization/app_localizations_extension.dart';
-import 'package:nuroved_patient/core/theme/app_colors.dart';
 import 'package:provider/provider.dart';
-
+import '../../../../app/app_router.dart';
+import '../../../../core/localization/app_localizations_extension.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../settings/controllers/app_settings_controller.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/allergy_card.dart';
 import '../widgets/metric_card.dart';
+import '../widgets/nuroved_id_card.dart';
 import '../widgets/profile_header.dart';
-import '../widgets/profile_widgets.dart'; // Import the new widgets
+import '../widgets/profile_widgets.dart';
 import 'emergency_card_screen.dart';
 
+/// Redesigned Profile Screen featuring authenticated NuroVed ID card,
+/// organized healthcare sections, and emergency identity integration.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -20,7 +23,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final ProfileController _controller = ProfileController();
+  final ProfileController _controller = ProfileController.instance;
   final AppSettingsController _settingsController = AppSettingsController();
   bool isProfileSelected = true;
 
@@ -29,20 +32,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
+        final bottomClearance = 84.0 + MediaQuery.of(context).padding.bottom;
+
         return Scaffold(
           backgroundColor: AppColors.kMainBg,
           body: SingleChildScrollView(
             child: Column(
               children: [
-                const ProfileHeader(),
-                const SizedBox(height: 20),
+                // Redesigned Header with user info, avatar/initials, and settings
+                ProfileHeader(
+                  onEdit: () => _controller.navigateToEdit(context, () {
+                    if (mounted) setState(() {});
+                  }),
+                ),
+                const SizedBox(height: 16),
+
+                // Prominent My NuroVed ID Card
+                NurovedIdCard(
+                  nurovedId: _controller.profile.nurovedId,
+                  userName: _controller.profile.name,
+                  isLoading: _controller.isLoading,
+                ),
+                const SizedBox(height: 16),
+
+                // Personal Profile vs Emergency Card Toggle
                 ProfileToggle(
                   isProfileSelected: isProfileSelected,
                   onToggle: (val) => setState(() => isProfileSelected = val),
                 ),
-                const SizedBox(height: 25),
-                _buildAnimatedContent(),
-                const SizedBox(height: 90),
+                const SizedBox(height: 20),
+
+                // Animated content switching between Personal and Emergency Card
+                _buildAnimatedContent(context),
+                SizedBox(height: bottomClearance),
               ],
             ),
           ),
@@ -51,11 +73,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildAnimatedContent() {
+  Widget _buildAnimatedContent(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 350),
       child: isProfileSelected
-          ? _buildMainProfileCard()
+          ? _buildPersonalSections(context)
           : EmergencyCardView(
               key: const ValueKey('emergency'),
               data: _controller.userData,
@@ -63,90 +85,108 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // lib/features/profile/screens/profile_screen.dart
-
-  Widget _buildMainProfileCard() {
+  Widget _buildPersonalSections(BuildContext context) {
     final data = _controller.userData;
-    return Container(
+    final l10n = context.l10n;
+
+    return Padding(
       key: const ValueKey('profile'),
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE8F1ED),
-        borderRadius: BorderRadius.circular(35),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ProfileAvatar(
-            imageFile: data['imageFile'],
-            onEdit: () => _controller.navigateToEdit(context, () {
-              if (mounted) setState(() {});
-            }),
+          // Section 1: Personal Information
+          ProfileSectionTitle(
+            title: l10n.profileSectionPersonal,
+            icon: Icons.person_outline_rounded,
           ),
-          const SizedBox(height: 15),
-          Text(
-            data['name'] ?? 'Not provided',
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2C4E4E),
-            ),
-          ),
-          Text(
-            _controller.calculateAge() == 'N/A'
-                ? context.l10n.profileAgeNotProvided
-                : context.l10n.profileAgeYearsOld(_controller.calculateAge()),
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          Text(
-            context.l10n.profileUserId(
-              data['id']?.toString() ?? context.l10n.emergencyCardNotAssigned,
-            ),
-            style: const TextStyle(color: AppColors.textGrey, fontSize: 12),
-          ),
-          const SizedBox(height: 15),
-          // Email in white container
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Center(
-              child: Text(
-                data['email'] ?? 'Not provided',
-                style: const TextStyle(
-                  color: Color(0xFF2C4E4E),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 25),
           _buildMetricsRow(data),
-          const SizedBox(height: 25),
-          AllergyCard(allergies: List<String>.from(data['allergies'])),
-          const SizedBox(height: 25),
+          const SizedBox(height: 12),
+          AllergyCard(allergies: List<String>.from(data['allergies'] ?? [])),
+          const SizedBox(height: 20),
+
+          // Section 2: Family & Care
+          ProfileSectionTitle(
+            title: l10n.profileSectionFamilyCare,
+            icon: Icons.people_outline_rounded,
+          ),
+          ProfileMenuTile(
+            title: l10n.profileFamilyConnectionsTile,
+            subtitle: l10n.profileFamilyConnectionsSubtitle(
+              _controller.familyMembersList.length,
+            ),
+            icon: Icons.people_alt_outlined,
+            trailingBadge: _controller.pendingIncomingRequestsCount > 0
+                ? Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '${_controller.pendingIncomingRequestsCount}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  )
+                : null,
+            onTap: () => Navigator.pushNamed(context, AppRouter.familyProfiles),
+          ),
+          ProfileMenuTile(
+            title: l10n.profileCareAccessTile,
+            subtitle: l10n.profileCareAccessSubtitle,
+            icon: Icons.lock_person_outlined,
+            onTap: () => Navigator.pushNamed(context, AppRouter.access),
+          ),
+          ProfileMenuTile(
+            title: l10n.profileEmergencyCardTile,
+            subtitle: l10n.profileEmergencyCardSubtitle,
+            icon: Icons.emergency_outlined,
+            iconColor: AppColors.errorRed,
+            iconBgColor: AppColors.errorRed.withValues(alpha: 0.12),
+            onTap: () => setState(() => isProfileSelected = false),
+          ),
+          const SizedBox(height: 20),
+
+          // Section 3: Account & Support
+          ProfileSectionTitle(
+            title: l10n.profileSectionAccountSupport,
+            icon: Icons.help_outline_rounded,
+          ),
+          ProfileMenuTile(
+            title: l10n.profileCustomerSupportTile,
+            subtitle: l10n.profileCustomerSupportSubtitle,
+            icon: Icons.support_agent_rounded,
+            onTap: () =>
+                Navigator.pushNamed(context, AppRouter.customerSupport),
+          ),
+          ProfileMenuTile(
+            title: l10n.profileReportProblemTile,
+            subtitle: l10n.profileReportProblemSubtitle,
+            icon: Icons.bug_report_outlined,
+            onTap: () => Navigator.pushNamed(context, AppRouter.reportProblem),
+          ),
+          ProfileMenuTile(
+            title: l10n.profilePrivacyPolicyTile,
+            icon: Icons.policy_outlined,
+            onTap: () => _showPrivacyPolicy(context),
+          ),
+          ProfileMenuTile(
+            title: l10n.profileTermsTile,
+            icon: Icons.gavel_outlined,
+            onTap: () => _showTermsOfService(context),
+          ),
+          const SizedBox(height: 16),
+
+          // Logout Action with confirmation dialog
           LogoutButton(
-            onLogout: () async {
-              final authCtrl = context.read<AuthController>();
-              await _controller.logout();
-              if (mounted) {
-                await authCtrl.logout(context);
-              }
-            },
+            onLogout: () => _confirmLogout(context),
           ),
         ],
       ),
@@ -167,22 +207,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: AppColors.errorRed,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: MetricCard(
                 icon: Icons.straighten_rounded,
-                // USES formatHeight
                 value:
                     "${_settingsController.formatHeight(data['height'])} ${_settingsController.heightUnit}",
                 label: context.l10n.profileMetricHeight,
                 color: Colors.blueAccent,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: MetricCard(
                 icon: Icons.scale_outlined,
-                // USES formatWeight
                 value:
                     "${_settingsController.formatWeight(data['weight'])} ${_settingsController.weightUnit}",
                 label: context.l10n.profileMetricWeight,
@@ -192,6 +230,76 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         );
       },
+    );
+  }
+
+  void _confirmLogout(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => LogoutConfirmDialog(
+        onConfirm: () async {
+          final authCtrl = context.read<AuthController>();
+          await _controller.logout();
+          if (mounted) {
+            await authCtrl.logout(this.context);
+          }
+        },
+      ),
+    );
+  }
+
+  void _showPrivacyPolicy(BuildContext context) {
+    final l10n = context.l10n;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(l10n.privacyPolicyTitle),
+        content: const SingleChildScrollView(
+          child: Text(
+            'NuroVed Privacy & Data Protection\n\n'
+            '1. Patient Data Sovereignty: You own and control your health records, glucose logs, and medical history.\n\n'
+            '2. Access Control: Patient data is protected by Row Level Security (RLS) policies. Only you and explicitly authorized caregivers can view or edit your records.\n\n'
+            '3. Medical Records Security: Uploaded clinical documents are stored in private cloud storage and accessed solely through short-lived signed URLs.\n\n'
+            '4. No Data Monetization: NuroVed does not sell, rent, or share personal health information with third parties or advertisers.\n\n'
+            '5. Account Erasure: You may delete your account and all associated health data at any time from App Settings.',
+            style: TextStyle(fontSize: 13, height: 1.5),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonClose),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showTermsOfService(BuildContext context) {
+    final l10n = context.l10n;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(l10n.termsOfServiceTitle),
+        content: const SingleChildScrollView(
+          child: Text(
+            'NuroVed Terms of Service\n\n'
+            '1. Continuity of Care Companion: NuroVed is designed as a patient tracking and continuity-of-care tool. It does not replace professional medical advice, diagnosis, or clinical judgment.\n\n'
+            '2. Medication & Routine Tracking: Medicine reminders and schedule entries are patient-entered tools. Always follow your prescribing clinician\'s instructions and verified prescription labels.\n\n'
+            '3. Emergency Situations: If you experience a medical emergency, acute hypoglycaemia, or any severe symptoms, contact emergency medical services or visit the nearest emergency facility immediately.\n\n'
+            '4. Caregiver Authorization: Delegated access grants permit appointed caregivers to view or manage records on your behalf. You retain full authority to revoke delegated access at any time.',
+            style: TextStyle(fontSize: 13, height: 1.5),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonClose),
+          ),
+        ],
+      ),
     );
   }
 }

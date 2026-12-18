@@ -23,6 +23,7 @@ class AuthForm extends StatelessWidget {
           hint: isSignUp ? context.l10n.loginEmailHint : 'name@example.com',
           prefixIcon: Icons.email_outlined,
           controller: authController.emailController,
+          onChanged: (_) => authController.onFieldChanged(),
           keyboardType: TextInputType.emailAddress,
         ),
         const SizedBox(height: 20),
@@ -114,58 +115,85 @@ class AuthForm extends StatelessWidget {
         const SizedBox(height: 30),
 
         // 5. Action Button (Sign In or Continue)
-        SizedBox(
-          width: double.infinity,
-          height: 58,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF004445), // Deep teal
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              elevation: 0,
-            ),
-            onPressed:
-                (authController.showPasswordError || authController.isLoading)
-                ? null
-                : () {
-                    if (isSignUp) {
-                      authController.nextStep();
-                    } else {
-                      authController.signIn(context);
-                    }
-                  },
-            child: authController.isLoading
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2.5,
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        isSignUp
-                            ? context.l10n.commonContinue
-                            : context.l10n.loginSignInButton,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Icon(
-                        Icons.arrow_right_alt,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                    ],
+        Builder(
+          builder: (context) {
+            final isThrottled =
+                !isSignUp && authController.isSignInCooldownActive;
+            return SizedBox(
+              width: double.infinity,
+              height: 58,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF004445), // Deep teal
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
                   ),
-          ),
+                  elevation: 0,
+                ),
+                onPressed: (authController.showPasswordError ||
+                        authController.isLoading ||
+                        isThrottled)
+                    ? null
+                    : () {
+                        if (isSignUp) {
+                          authController.nextStep();
+                        } else {
+                          authController.signIn(context);
+                        }
+                      },
+                child: authController.isLoading
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
+                      )
+                    : isThrottled
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.timer_outlined,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Retry in ${authController.signInCooldownRemaining.inSeconds}s',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                isSignUp
+                                    ? context.l10n.commonContinue
+                                    : context.l10n.loginSignInButton,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Icon(
+                                Icons.arrow_right_alt,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                            ],
+                          ),
+              ),
+            );
+          },
         ),
       ],
     );

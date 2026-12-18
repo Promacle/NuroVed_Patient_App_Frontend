@@ -110,7 +110,10 @@ class RecentRecordCard extends StatelessWidget {
                 ),
                 child: Text(
                   context.l10n.commonView,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

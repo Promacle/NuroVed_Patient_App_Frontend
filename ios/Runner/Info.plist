@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>NuroVed requires camera access to capture medical records, prescriptions, and profile photos.</string>
+	<string>NuroVed needs camera access to scan Family Care QR codes, connect registered family accounts, and capture medical records.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>NuroVed requires photo library access to upload medical records, lab reports, prescriptions, and profile pictures.</string>
 	<key>UIApplicationSceneManifest</key>

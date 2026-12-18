@@ -50,11 +50,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
+    final authController = context.read<AuthController>();
+    if (authController.isPasswordResetCooldownActive) {
+      final remaining = authController.passwordResetCooldownRemaining.inSeconds;
+      setState(() {
+        _errorMessage =
+            'Please wait $remaining ${remaining == 1 ? "second" : "seconds"} before requesting another password reset.';
+      });
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
 
-    final authController = context.read<AuthController>();
     final result = await authController.sendPasswordReset(email);
 
     if (!mounted) return;
@@ -77,6 +86,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authController = context.watch<AuthController>();
+    final isCooldownActive = authController.isPasswordResetCooldownActive;
+    final remainingSeconds =
+        authController.passwordResetCooldownRemaining.inSeconds;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
@@ -142,12 +156,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF004445),
+                        disabledBackgroundColor:
+                            const Color(0xFF004445).withValues(alpha: 0.6),
+                        disabledForegroundColor:
+                            Colors.white.withValues(alpha: 0.9),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
                         elevation: 0,
                       ),
-                      onPressed: _isLoading ? null : _handlePasswordReset,
+                      onPressed: (_isLoading || isCooldownActive)
+                          ? null
+                          : _handlePasswordReset,
                       child: _isLoading
                           ? const SizedBox(
                               width: 24,
@@ -161,7 +181,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  context.l10n.forgotPasswordButton,
+                                  isCooldownActive
+                                      ? 'Resend in ${remainingSeconds}s'
+                                      : context.l10n.forgotPasswordButton,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 17,
@@ -169,10 +191,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                const Icon(
-                                  Icons.arrow_right_alt,
+                                Icon(
+                                  isCooldownActive
+                                      ? Icons.timer_outlined
+                                      : Icons.arrow_right_alt,
                                   color: Colors.white,
-                                  size: 28,
+                                  size: isCooldownActive ? 22 : 28,
                                 ),
                               ],
                             ),

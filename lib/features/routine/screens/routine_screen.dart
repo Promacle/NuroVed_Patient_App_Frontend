@@ -29,46 +29,32 @@ class _RoutineScreenState extends State<RoutineScreen> {
       listenable: Listenable.merge([_controller, _profileController]),
       builder: (context, _) {
         return Scaffold(
-          backgroundColor: AppColors.white,
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10.0,
-                vertical: 8.0,
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F3F3),
-                  borderRadius: BorderRadius.circular(36),
-                ),
+          backgroundColor: AppColors.kMainBg,
+          body: Column(
+            children: [
+              _buildHeader(),
+              Expanded(
                 child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14.0,
+                    vertical: 18.0,
+                  ),
                   child: Column(
                     children: [
-                      _buildHeader(),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14.0,
-                          vertical: 18.0,
-                        ),
-                        child: Column(
-                          children: [
-                            _buildProgressCard(
-                              _controller.progress,
-                              _controller.progressText,
-                            ),
-                            const SizedBox(height: 20),
-                            _buildTabSwitcher(),
-                            const SizedBox(height: 20),
-                            _buildRoutineSection(),
-                            const SizedBox(height: 90),
-                          ],
-                        ),
+                      _buildProgressCard(
+                        _controller.progress,
+                        _controller.progressText,
                       ),
+                      const SizedBox(height: 20),
+                      _buildTabSwitcher(),
+                      const SizedBox(height: 20),
+                      _buildRoutineSection(),
+                      const SizedBox(height: 90),
                     ],
                   ),
                 ),
               ),
-            ),
+            ],
           ),
 
           floatingActionButton: _controller.selectedTab == "Medicines"
@@ -91,6 +77,7 @@ class _RoutineScreenState extends State<RoutineScreen> {
   }
 
   Widget _buildHeader() {
+    final topPad = MediaQuery.paddingOf(context).top;
     // 1. Find the active member data to get the photo
     final activeMember = _profileController.familyMembers.firstWhere(
       (m) => m['name'] == _profileController.activeProfileName,
@@ -98,66 +85,84 @@ class _RoutineScreenState extends State<RoutineScreen> {
     );
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 30, 20, 30),
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(20, topPad + 12, 20, 22),
       decoration: const BoxDecoration(
         color: AppColors.kTopBg,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(45)),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: const CircleAvatar(
-                        backgroundColor: Colors.white,
-                        child: Icon(
-                          Icons.arrow_back,
-                          color: AppColors.sageGreen,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Flexible(
-                      child: Text(
-                        context.l10n.navRoutine,
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2C4E4E),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+          Semantics(
+            button: true,
+            label: context.l10n.commonBack,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  }
+                },
+                borderRadius: BorderRadius.circular(22),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTeal.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.primaryTeal,
+                    size: 22,
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-              ProfileSelector(
-                name: _profileController.activeProfileName.split(" ")[0],
-                imageFile: activeMember['imageFile'],
-                familyNames: _profileController.familyMembers
-                    .map((e) => e['name'] as String)
-                    .toList(),
-                onSelected: (name) {
-                  setState(() {
-                    _profileController.switchSubjectByName(name);
-                  });
-                },
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 60),
-            child: Text(
-              context.l10n.routineSubtitle,
-              style: const TextStyle(color: Colors.black54, fontSize: 14),
             ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  context.l10n.navRoutine,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C4E4E),
+                    letterSpacing: -0.3,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  context.l10n.routineSubtitle,
+                  style: const TextStyle(
+                    color: Color(0xFF5A6A6A),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          ProfileSelector(
+            name: _profileController.activeProfileName.split(" ")[0],
+            imageFile: activeMember['imageFile'],
+            familyNames: _profileController.familyMembers
+                .map((e) => e['name'] as String)
+                .toList(),
+            onSelected: (name) {
+              setState(() {
+                _profileController.switchSubjectByName(name);
+              });
+            },
           ),
         ],
       ),
@@ -443,8 +448,8 @@ class _RoutineScreenState extends State<RoutineScreen> {
       builder: (context, _) {
         return Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: isMedicineTab ? 14 : 20,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
             vertical: 18,
           ),
           decoration: BoxDecoration(
@@ -455,43 +460,128 @@ class _RoutineScreenState extends State<RoutineScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (!isMedicineTab) ...[
-                Text(
-                  context.l10n.routineMondayMeals,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2C4E4E),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.routineMondayMeals,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2C4E4E),
+                        ),
+                      ),
+                    ),
+                    if (_controller.meals.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(
+                            0xFF318686,
+                          ).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          context.l10n.routineTotalMedicines(
+                            _controller.meals.length,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF004445),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 const Divider(thickness: 1, color: Colors.black12),
-                const SizedBox(height: 20),
-                ..._controller.meals.map(
-                  (m) => RoutineTile(
-                    title: m['title'],
-                    subtitle: _settingsController.formatTime(m['time']),
-                    isCompleted: m['isCompleted'],
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => RoutineDetailScreen(
-                          title: m['title'],
-                          time: m['time'].split(" * ").length > 1
-                              ? m['time'].split(" * ")[1]
-                              : m['time'],
-                          mealName: m['mealName']?.toString(),
-                          calories: m['calories']?.toString(),
-                          ingredients: m['ingredients'] is List
-                              ? (m['ingredients'] as List)
-                                    .map((e) => e.toString())
-                                    .toList()
-                              : null,
-                          isCompleted: m['isCompleted'] == true,
+                const SizedBox(height: 16),
+                if (_controller.meals.isEmpty)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 24.0,
+                        horizontal: 16.0,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: const Color(
+                                0xFF318686,
+                              ).withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.restaurant_outlined,
+                              size: 32,
+                              color: Color(0xFF004445),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            context.l10n.routineEmptyTitle,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2C4E4E),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            context.l10n.routineEmptySubtitle,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.black54,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  ..._controller.meals.map(
+                    (m) => RoutineTile(
+                      title: m['title'],
+                      subtitle: _settingsController.formatTime(m['time']),
+                      isCompleted: m['isCompleted'] == true,
+                      mealName: m['mealName']?.toString(),
+                      calories: m['calories']?.toString(),
+                      ingredients: m['ingredients'] is List
+                          ? (m['ingredients'] as List)
+                                .map((e) => e.toString())
+                                .toList()
+                          : null,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RoutineDetailScreen(
+                            title: m['title'],
+                            time: m['time'].split(" * ").length > 1
+                                ? m['time'].split(" * ")[1]
+                                : m['time'],
+                            mealName: m['mealName']?.toString(),
+                            calories: m['calories']?.toString(),
+                            ingredients: m['ingredients'] is List
+                                ? (m['ingredients'] as List)
+                                      .map((e) => e.toString())
+                                      .toList()
+                                : null,
+                            isCompleted: m['isCompleted'] == true,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ] else ...[
                 Row(
                   children: [

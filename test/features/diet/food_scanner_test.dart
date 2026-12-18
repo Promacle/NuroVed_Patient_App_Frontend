@@ -662,4 +662,217 @@ void main() {
       expect(state.isProcessing, isFalse);
     });
   });
+
+  group('SEC09-F06: FoodScannerScreen Camera Cooldown & Pre-flight Validation Tests', () {
+    late DateTime currentTime;
+    DateTime mockClock() => currentTime;
+
+    setUp(() {
+      currentTime = DateTime.utc(2026, 11, 9, 12, 0, 0);
+    });
+
+    Widget buildTestAppWithClock(
+      FakeNutritionService fakeService,
+      DateTime Function() clock,
+    ) {
+      return MaterialApp(
+        onGenerateRoute: (settings) {
+          if (settings.name == AppRouter.scannedProductResult) {
+            final product = settings.arguments as ScannedFoodProduct;
+            return MaterialPageRoute(
+              builder: (_) => ScannedProductResultScreen(product: product),
+            );
+          }
+          return MaterialPageRoute(
+            builder: (_) => FoodScannerScreen(
+              nutritionService: fakeService,
+              clock: clock,
+            ),
+          );
+        },
+        home: FoodScannerScreen(
+          nutritionService: fakeService,
+          clock: clock,
+        ),
+      );
+    }
+
+    testWidgets(
+      '1. Same camera barcode is suppressed within 2.5 seconds',
+      (tester) async {
+        final fakeService = FakeNutritionService(initialProducts: [testProduct]);
+
+        await tester.pumpWidget(buildTestAppWithClock(fakeService, mockClock));
+        await tester.pumpAndSettle();
+
+        final state = tester.state<FoodScannerScreenState>(
+          find.byType(FoodScannerScreen),
+        );
+
+        // First scan from camera
+        state.handleBarcode('3017620422003', isFromCamera: true);
+        await tester.pumpAndSettle();
+
+        expect(fakeService.lookupCallCount, 1);
+        expect(find.byType(ScannedProductResultScreen), findsOneWidget);
+
+        // Pop back to scanner
+        Navigator.pop(tester.element(find.byType(ScannedProductResultScreen)));
+        await tester.pumpAndSettle();
+        expect(state.isProcessing, isFalse);
+
+        // Advance time by 1.5 seconds (< 2.5 seconds cooldown)
+        currentTime = currentTime.add(const Duration(milliseconds: 1500));
+
+        // Attempt repeat scan of same barcode from camera
+        state.handleBarcode('3017620422003', isFromCamera: true);
+        await tester.pump();
+
+        expect(fakeService.lookupCallCount, 1, reason: 'Cooldown must suppress identical camera scan');
+        expect(state.isLoadingDialogVisible, isFalse);
+      },
+    );
+
+    testWidgets(
+      '2. Same camera barcode is accepted after cooldown expiry (2.5s)',
+      (tester) async {
+        final fakeService = FakeNutritionService(initialProducts: [testProduct]);
+
+        await tester.pumpWidget(buildTestAppWithClock(fakeService, mockClock));
+        await tester.pumpAndSettle();
+
+        final state = tester.state<FoodScannerScreenState>(
+          find.byType(FoodScannerScreen),
+        );
+
+        // First scan from camera
+        state.handleBarcode('3017620422003', isFromCamera: true);
+        await tester.pumpAndSettle();
+        expect(fakeService.lookupCallCount, 1);
+
+        // Pop back to scanner
+        Navigator.pop(tester.element(find.byType(ScannedProductResultScreen)));
+        await tester.pumpAndSettle();
+        expect(state.isProcessing, isFalse);
+
+        // Advance time past 2.5s (e.g. 2.6 seconds)
+        currentTime = currentTime.add(const Duration(milliseconds: 2600));
+
+        // Repeat scan of same barcode after cooldown
+        state.handleBarcode('3017620422003', isFromCamera: true);
+        await tester.pumpAndSettle();
+
+        expect(fakeService.lookupCallCount, 2, reason: 'Cooldown expiry must allow new scan');
+        expect(find.byType(ScannedProductResultScreen), findsOneWidget);
+
+        Navigator.pop(tester.element(find.byType(ScannedProductResultScreen)));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      '3. Different barcode is accepted immediately without cooldown delay',
+      (tester) async {
+        const product2 = ScannedFoodProduct(
+          barcode: '8901030000000',
+          name: 'Green Tea',
+          brand: 'Nature',
+        );
+        final fakeService = FakeNutritionService(
+          initialProducts: [testProduct, product2],
+        );
+
+        await tester.pumpWidget(buildTestAppWithClock(fakeService, mockClock));
+        await tester.pumpAndSettle();
+
+        final state = tester.state<FoodScannerScreenState>(
+          find.byType(FoodScannerScreen),
+        );
+
+        // First scan: product 1
+        state.handleBarcode('3017620422003', isFromCamera: true);
+        await tester.pumpAndSettle();
+        expect(fakeService.lookupCallCount, 1);
+
+        // Pop back to scanner
+        Navigator.pop(tester.element(find.byType(ScannedProductResultScreen)));
+        await tester.pumpAndSettle();
+
+        // Immediately scan different barcode (0ms delay)
+        state.handleBarcode('8901030000000', isFromCamera: true);
+        await tester.pumpAndSettle();
+
+        expect(fakeService.lookupCallCount, 2, reason: 'Different barcode must not be throttled');
+        expect(find.text('Green Tea'), findsOneWidget);
+
+        Navigator.pop(tester.element(find.byType(ScannedProductResultScreen)));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      '4. Manual entry bypasses camera cooldown',
+      (tester) async {
+        final fakeService = FakeNutritionService(initialProducts: [testProduct]);
+
+        await tester.pumpWidget(buildTestAppWithClock(fakeService, mockClock));
+        await tester.pumpAndSettle();
+
+        final state = tester.state<FoodScannerScreenState>(
+          find.byType(FoodScannerScreen),
+        );
+
+        // First scan from camera
+        state.handleBarcode('3017620422003', isFromCamera: true);
+        await tester.pumpAndSettle();
+        expect(fakeService.lookupCallCount, 1);
+
+        // Pop back to scanner
+        Navigator.pop(tester.element(find.byType(ScannedProductResultScreen)));
+        await tester.pumpAndSettle();
+
+        // Immediately enter the SAME barcode manually (isFromCamera: false)
+        state.handleBarcode('3017620422003', isFromCamera: false);
+        await tester.pumpAndSettle();
+
+        expect(fakeService.lookupCallCount, 2, reason: 'Manual entry must bypass camera cooldown');
+        expect(find.byType(ScannedProductResultScreen), findsOneWidget);
+
+        Navigator.pop(tester.element(find.byType(ScannedProductResultScreen)));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      '5. Invalid barcode format does not mount loading dialog or dispatch request',
+      (tester) async {
+        final fakeService = FakeNutritionService();
+
+        await tester.pumpWidget(buildTestAppWithClock(fakeService, mockClock));
+        await tester.pumpAndSettle();
+
+        final state = tester.state<FoodScannerScreenState>(
+          find.byType(FoodScannerScreen),
+        );
+
+        final invalidBarcodes = [
+          '123', // too short (< 8)
+          'abcdefgh', // non-numeric
+          '301762A422003', // alphanumeric
+          'https://evil.com', // URL
+          '../../etc/passwd', // path traversal
+          '123456789012345', // too long (> 14)
+        ];
+
+        for (final invalid in invalidBarcodes) {
+          state.handleBarcode(invalid, isFromCamera: true);
+          await tester.pump();
+
+          expect(state.isLoadingDialogVisible, isFalse);
+          expect(state.isProcessing, isFalse);
+          expect(fakeService.lookupCallCount, 0, reason: 'Invalid barcode "$invalid" must not dispatch');
+        }
+      },
+    );
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:nuroved_patient/core/utils/binary_file_validator.dart';
 
 /// Platform-safe representation of an image or file asset that works across Web, Android, iOS, and Desktop.
 class AppPlatformFile {
@@ -25,20 +26,45 @@ class AppPlatformFile {
     return '';
   }
 
-  /// Returns safe filename stripped of path separators and relative path traversal indicators.
+  /// Returns safe filename stripped of path separators, relative path traversal indicators,
+  /// URL control characters ('?', '#', '&', '%'), and non-printable control characters.
   String get sanitizedName {
-    var baseName = name;
+    var baseName = name.trim();
     final lastSlash = baseName.lastIndexOf(RegExp(r'[\/\\]'));
     if (lastSlash != -1 && lastSlash < baseName.length - 1) {
       baseName = baseName.substring(lastSlash + 1);
     }
     var clean = baseName.replaceAll(RegExp(r'[\/\\]'), '_');
     clean = clean.replaceAll(RegExp(r'\.{2,}'), '');
-    return clean.isEmpty ? 'document' : clean;
+    // Neutralize URL delimiters, percent, and control characters
+    clean = clean.replaceAll(RegExp(r'[\x00-\x1F\x7F?#&%]'), '_');
+    clean = clean.trim();
+    if (clean.isEmpty || clean.replaceAll('.', '').trim().isEmpty) {
+      return 'document';
+    }
+    return clean;
   }
 
-  /// Inferred MIME type based on file extension and/or header bytes.
+  /// Detected MIME type based on binary signature (magic bytes) inspection.
+  ///
+  /// Uses [BinaryFileValidator] to inspect in-memory [bytes].
+  /// Returns actual detected MIME (e.g. 'image/jpeg', 'image/png', 'application/pdf')
+  /// or 'application/octet-stream' if bytes are missing, empty, or unrecognized.
+  ///
+  /// To inspect only the extension-declared MIME type without binary verification,
+  /// see [declaredMimeType].
   String get mimeType {
+    if (bytes == null || bytes!.isEmpty) {
+      return 'application/octet-stream';
+    }
+    return BinaryFileValidator.validate(bytes).detectedMimeType;
+  }
+
+  /// Declared MIME type inferred solely from file extension (unverified).
+  ///
+  /// WARNING: This does NOT inspect file bytes and cannot guarantee content integrity.
+  /// Use [mimeType] for content-verified MIME detection.
+  String get declaredMimeType {
     final ext = extension;
     switch (ext) {
       case 'pdf':
@@ -48,14 +74,42 @@ class AppPlatformFile {
         return 'image/jpeg';
       case 'png':
         return 'image/png';
+      case 'webp':
+        return 'image/webp';
       default:
         return 'application/octet-stream';
     }
   }
 
-  bool get isPdf => extension == 'pdf';
-  bool get isImage =>
-      extension == 'jpg' || extension == 'jpeg' || extension == 'png';
+  /// Whether the file is a verified PDF document based on binary magic bytes (%PDF-).
+  ///
+  /// Returns false if [bytes] is null, empty, or not a genuine PDF byte stream.
+  bool get isPdf {
+    if (bytes == null || bytes!.isEmpty) return false;
+    return BinaryFileValidator.validate(bytes).isPdf;
+  }
+
+  /// Whether the file is a verified image (JPEG, PNG, WebP) based on binary magic bytes.
+  ///
+  /// Returns false if [bytes] is null, empty, or not a genuine image byte stream.
+  bool get isImage {
+    if (bytes == null || bytes!.isEmpty) return false;
+    return BinaryFileValidator.validate(bytes).isImage;
+  }
+
+  /// Whether the file extension declares a PDF format (.pdf).
+  ///
+  /// WARNING: This only checks the filename extension and does NOT verify file contents.
+  bool get isDeclaredPdf => extension == 'pdf';
+
+  /// Whether the file extension declares an image format (.jpg, .jpeg, .png, .webp).
+  ///
+  /// WARNING: This only checks the filename extension and does NOT verify file contents.
+  bool get isDeclaredImage =>
+      extension == 'jpg' ||
+      extension == 'jpeg' ||
+      extension == 'png' ||
+      extension == 'webp';
 
   /// Factory creating [AppPlatformFile] asynchronously from an [XFile] (from ImagePicker or Camera).
   static Future<AppPlatformFile> fromXFile(XFile file) async {
@@ -86,8 +140,10 @@ class AppPlatformFile {
   }
 
   /// Returns an [ImageProvider] that does not rely on dart:io File paths.
+  ///
+  /// Returns null if bytes are unavailable, empty, or not verified image bytes.
   ImageProvider? toImageProvider() {
-    if (bytes != null && bytes!.isNotEmpty) {
+    if (bytes != null && bytes!.isNotEmpty && isImage) {
       return MemoryImage(bytes!);
     }
     return null;

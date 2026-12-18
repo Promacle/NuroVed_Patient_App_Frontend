@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'package:nuroved_patient/core/utils/binary_file_validator.dart';
+
 /// Central reusable validation utility for medical, authentication, and form inputs.
 class AppValidators {
   AppValidators._();
@@ -320,6 +323,176 @@ class AppValidators {
     if (bytes != null && bytes.isNotEmpty) {
       return validateContentSignature(fileName, bytes);
     }
+    return null;
+  }
+
+  /// Validates image dimensions against maximum allowed width, height, and total pixel count.
+  /// Protects against decompression bombs and excessive memory consumption.
+  static String? validateImageDimensions(
+    Uint8List? bytes, {
+    int maxWidth = BinaryFileValidator.defaultMaxImageWidth,
+    int maxHeight = BinaryFileValidator.defaultMaxImageHeight,
+    int maxPixels = BinaryFileValidator.defaultMaxImagePixels,
+  }) {
+    final result = BinaryFileValidator.validateImageDimensions(
+      bytes,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      maxPixels: maxPixels,
+    );
+    return result.isValid ? null : result.errorMessage;
+  }
+
+  /// Regular expression for RFC 4122 standard UUID format (36 chars: 8-4-4-4-12 hex).
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
+  /// Validates whether [value] is a valid RFC 4122 UUID (case-insensitive, 36 characters with hyphens).
+  ///
+  /// Rejects null, empty, whitespace-only, malformed, or non-UUID strings.
+  static bool isValidUuid(String? value) {
+    if (value == null) return false;
+    final trimmed = value.trim();
+    if (trimmed.length != 36) return false;
+    return _uuidRegex.hasMatch(trimmed);
+  }
+
+  /// Validates a UUID field, returning an error message if invalid.
+  static String? uuid(String? value, [String fieldName = 'Identifier']) {
+    if (value == null || value.trim().isEmpty) {
+      return '$fieldName is required';
+    }
+    if (!isValidUuid(value)) {
+      return '$fieldName must be a valid UUID';
+    }
+    return null;
+  }
+
+  static String? validateUuid(String? value, [String fieldName = 'Identifier']) =>
+      uuid(value, fieldName);
+
+  static final RegExp _bucketNameRegex = RegExp(
+    r'^[a-z0-9][a-z0-9._-]{1,61}[a-z0-9]$',
+  );
+
+  /// Validates whether [bucket] is a valid Supabase storage bucket name.
+  ///
+  /// Enforces:
+  /// - 3 to 63 characters long.
+  /// - Lowercase alphanumeric, dots, hyphens, and underscores.
+  /// - Must start and end with an alphanumeric character.
+  /// - Rejects consecutive dots ('..'), slashes ('/'), and backslashes ('\').
+  static bool isValidStorageBucketName(String? bucket) {
+    if (bucket == null) return false;
+    final trimmed = bucket.trim();
+    if (trimmed != bucket) return false;
+    if (trimmed.length < 3 || trimmed.length > 63) return false;
+    if (trimmed.contains('..') ||
+        trimmed.contains('/') ||
+        trimmed.contains(r'\')) {
+      return false;
+    }
+    return _bucketNameRegex.hasMatch(trimmed);
+  }
+
+  /// Validates a storage bucket name, returning an error message if invalid.
+  static String? validateStorageBucketName(
+    String? bucket, [
+    String fieldName = 'Bucket name',
+  ]) {
+    if (bucket == null || bucket.trim().isEmpty) {
+      return '$fieldName is required';
+    }
+    if (!isValidStorageBucketName(bucket)) {
+      return '$fieldName must be 3-63 characters, start/end with alphanumeric, and contain only safe characters';
+    }
+    return null;
+  }
+
+  /// Validates whether [path] is a safe and valid Supabase storage object path.
+  ///
+  /// Enforces strict fail-closed security rules:
+  /// - Non-null, non-empty, and non-whitespace.
+  /// - No leading slash, trailing slash, or duplicate consecutive slashes (`//`).
+  /// - No literal dot segments (`.` or `..`) or dot-only segments.
+  /// - No percent-encoded dot segments (`%2e`, `%2E`, etc.) or encoded separators (`%2f`, `%2F`, `%5c`, `%5C`).
+  /// - No backslashes (`\`) or URI delimiters (`?`, `#`, `&`).
+  /// - No ASCII control characters or null bytes (`\x00-\x1F`, `\x7F`).
+  /// - Preserves nested object paths (`owner/subject/record/file.ext`) and filenames with dots.
+  static bool isValidStoragePath(String? path) =>
+      validateStoragePath(path) == null;
+
+  /// Validates a storage object path, returning an error message if invalid or null if valid.
+  static String? validateStoragePath(
+    String? path, [
+    String fieldName = 'Storage path',
+  ]) {
+    if (path == null || path.trim().isEmpty) {
+      return '$fieldName is required';
+    }
+
+    if (path != path.trim()) {
+      return '$fieldName contains leading or trailing whitespace';
+    }
+
+    // Check for ASCII control characters and null bytes
+    if (RegExp(r'[\x00-\x1F\x7F]').hasMatch(path)) {
+      return '$fieldName contains invalid control characters';
+    }
+
+    // Reject backslashes
+    if (path.contains(r'\')) {
+      return '$fieldName contains invalid path traversal characters';
+    }
+
+    // Reject URI delimiters and parameters
+    if (path.contains('?') || path.contains('#') || path.contains('&')) {
+      return '$fieldName contains invalid URL control characters';
+    }
+
+    // Check for encoded separators or traversal (case-insensitive)
+    final lower = path.toLowerCase();
+    if (lower.contains('%2f') || lower.contains('%5c')) {
+      return '$fieldName contains encoded path separators';
+    }
+    if (lower.contains('%2e')) {
+      return '$fieldName contains encoded path traversal characters';
+    }
+    // Reject any percent-encoded sequences or bare percent characters
+    if (path.contains('%')) {
+      return '$fieldName contains invalid percent-encoded sequences';
+    }
+
+    // Boundary checks: leading slash, trailing slash, duplicate slashes
+    if (path.startsWith('/')) {
+      return '$fieldName cannot start with a slash';
+    }
+    if (path.endsWith('/')) {
+      return '$fieldName cannot end with a slash';
+    }
+    if (path.contains('//')) {
+      return '$fieldName cannot contain consecutive slashes';
+    }
+
+    // Validate individual path segments
+    final segments = path.split('/');
+    for (final segment in segments) {
+      if (segment.isEmpty) {
+        return '$fieldName cannot contain empty path segments';
+      }
+      if (segment != segment.trim()) {
+        return '$fieldName contains whitespace in path segment';
+      }
+      // Reject '.' and '..' and any dot-only segment
+      if (segment == '.' || segment == '..') {
+        return '$fieldName contains invalid path traversal characters';
+      }
+      if (segment.replaceAll('.', '').isEmpty) {
+        return '$fieldName contains invalid dot-only segment';
+      }
+    }
+
     return null;
   }
 }

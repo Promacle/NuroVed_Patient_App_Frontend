@@ -106,7 +106,10 @@ class RecordSuccessScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   child: Column(
                     children: [
-                      _buildDataRow(context.l10n.recordsDateLabel, formattedDate),
+                      _buildDataRow(
+                        context.l10n.recordsDateLabel,
+                        formattedDate,
+                      ),
                       const SizedBox(height: 20),
                       _buildDataRow(context.l10n.commonTime, formattedTime),
                     ],

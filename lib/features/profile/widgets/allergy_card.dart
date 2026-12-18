@@ -35,12 +35,16 @@ class AllergyCard extends StatelessWidget {
                 size: 28,
               ),
               const SizedBox(width: 10),
-              Text(
-                context.l10n.profileKnownAllergies,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF2C4E4E),
+              Expanded(
+                child: Text(
+                  context.l10n.profileKnownAllergies,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF2C4E4E),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

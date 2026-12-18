@@ -99,6 +99,17 @@ class ThrowingRecordsRepository implements RecordsRepository {
     String recordId, {
     Duration expiresIn = const Duration(minutes: 15),
   }) async => const Result.success('https://example.com/signed.pdf');
+
+  @override
+  Future<Result<Uint8List>> getFileBytes(String storagePath) async {
+    final bytes = storage[storagePath];
+    if (bytes == null) {
+      return const Result.failure(
+        ServerFailure(message: 'Storage file not found'),
+      );
+    }
+    return Result.success(Uint8List.fromList(bytes));
+  }
 }
 
 /// Profile repository that throws unexpected exceptions

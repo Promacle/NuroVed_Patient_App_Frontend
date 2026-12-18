@@ -89,3 +89,44 @@ class UnexpectedFailure extends Failure {
     super.cause,
   });
 }
+
+class RateLimitFailure extends Failure {
+  final Duration? retryAfter;
+  final DateTime? resetAt;
+
+  const RateLimitFailure({
+    super.message =
+        'Lookup limit reached. Please wait a few minutes before trying again.',
+    super.code = 'P0004',
+    this.retryAfter,
+    this.resetAt,
+    super.cause,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RateLimitFailure &&
+          runtimeType == other.runtimeType &&
+          message == other.message &&
+          code == other.code &&
+          retryAfter == other.retryAfter &&
+          resetAt == other.resetAt;
+
+  @override
+  int get hashCode =>
+      message.hashCode ^ code.hashCode ^ retryAfter.hashCode ^ resetAt.hashCode;
+
+  @override
+  String toString() =>
+      'RateLimitFailure(message: $message, code: $code, retryAfter: $retryAfter, resetAt: $resetAt)';
+}
+
+class CollisionFailure extends Failure {
+  const CollisionFailure({
+    super.message =
+        'Unable to link account due to an identifier collision. Please contact NuroVed support.',
+    super.code = '40903',
+    super.cause,
+  });
+}

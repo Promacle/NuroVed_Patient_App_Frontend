@@ -334,6 +334,18 @@ abstract class AppLocalizations {
   /// **'All'**
   String get commonAll;
 
+  /// No description provided for @commonSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
+  String get commonSelectAll;
+
+  /// No description provided for @commonDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect All'**
+  String get commonDeselectAll;
+
   /// No description provided for @splashTagline.
   ///
   /// In en, this message translates to:
@@ -5338,6 +5350,168 @@ abstract class AppLocalizations {
   /// **'/Month'**
   String get premiumPerMonth;
 
+  /// No description provided for @premiumCategoryClinical.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical & Records'**
+  String get premiumCategoryClinical;
+
+  /// No description provided for @premiumCategoryIntelligence.
+  ///
+  /// In en, this message translates to:
+  /// **'Intelligence & Nutrition'**
+  String get premiumCategoryIntelligence;
+
+  /// No description provided for @premiumCategoryConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Care & Family'**
+  String get premiumCategoryConnected;
+
+  /// No description provided for @premiumBadgeIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get premiumBadgeIncluded;
+
+  /// No description provided for @premiumBadgeComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming Soon'**
+  String get premiumBadgeComingSoon;
+
+  /// No description provided for @premiumTrustPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Private & Encrypted'**
+  String get premiumTrustPrivacyTitle;
+
+  /// No description provided for @premiumTrustPrivacySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medical records are encrypted on-device. Personal health data is never sold or shared.'**
+  String get premiumTrustPrivacySub;
+
+  /// No description provided for @premiumTrustCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Anytime'**
+  String get premiumTrustCancelTitle;
+
+  /// No description provided for @premiumTrustCancelSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No lock-in or cancellation fees. Easily manage subscriptions in your app store settings.'**
+  String get premiumTrustCancelSub;
+
+  /// No description provided for @premiumFaqSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently Asked Questions'**
+  String get premiumFaqSectionTitle;
+
+  /// No description provided for @premiumFaqQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'What features are included in NuroVed Premium?'**
+  String get premiumFaqQ1;
+
+  /// No description provided for @premiumFaqA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium gives you access to Family Profiles, Unlimited Document Scanning, AI Health Insights, and Smart Diet Recommendations.'**
+  String get premiumFaqA1;
+
+  /// No description provided for @premiumFaqQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I cancel my subscription at any time?'**
+  String get premiumFaqQ2;
+
+  /// No description provided for @premiumFaqA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can cancel at any time via your Google Play or App Store account settings before the renewal date.'**
+  String get premiumFaqA2;
+
+  /// No description provided for @premiumFaqQ3.
+  ///
+  /// In en, this message translates to:
+  /// **'Is my health data secure and confidential?'**
+  String get premiumFaqQ3;
+
+  /// No description provided for @premiumFaqA3.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, your medical records are encrypted on-device and in transit. Your personal health information is never sold or shared without your explicit consent.'**
+  String get premiumFaqA3;
+
+  /// No description provided for @premiumFaqQ4.
+  ///
+  /// In en, this message translates to:
+  /// **'How does billing and renewal work?'**
+  String get premiumFaqQ4;
+
+  /// No description provided for @premiumFaqA4.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions automatically renew at the chosen frequency (monthly or yearly) unless cancelled at least 24 hours before the period ends.'**
+  String get premiumFaqA4;
+
+  /// No description provided for @premiumRestorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get premiumRestorePurchases;
+
+  /// No description provided for @premiumRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking subscription status...'**
+  String get premiumRestoring;
+
+  /// No description provided for @premiumRestoreNoActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No active store subscription found for this account.'**
+  String get premiumRestoreNoActive;
+
+  /// No description provided for @premiumRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription restored successfully.'**
+  String get premiumRestoreSuccess;
+
+  /// No description provided for @premiumActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Premium Member'**
+  String get premiumActiveBadge;
+
+  /// No description provided for @premiumActiveRenewalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is currently active ({planName}).'**
+  String premiumActiveRenewalInfo(String planName);
+
+  /// No description provided for @premiumManageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Subscription'**
+  String get premiumManageSubscription;
+
+  /// No description provided for @premiumFreeTierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get premiumFreeTierLabel;
+
+  /// No description provided for @premiumPaidTierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premiumPaidTierLabel;
+
   /// No description provided for @reportProblemEmptyDesc.
   ///
   /// In en, this message translates to:
@@ -5529,6 +5703,1338 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scheduled for {time}'**
   String routineScheduledTime(String time);
+
+  /// No description provided for @recordsScanDocumentOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Document'**
+  String get recordsScanDocumentOption;
+
+  /// No description provided for @recordsScanDocumentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto edge-detection, multi-page & PDF export'**
+  String get recordsScanDocumentSubtitle;
+
+  /// No description provided for @recordsUploadFileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload PDF or image files (max 10MB)'**
+  String get recordsUploadFileSubtitle;
+
+  /// No description provided for @recordsDocumentAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Attached'**
+  String get recordsDocumentAttached;
+
+  /// No description provided for @recordsRemoveDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Document'**
+  String get recordsRemoveDocument;
+
+  /// No description provided for @recordsOptionalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Details (Optional)'**
+  String get recordsOptionalDetails;
+
+  /// No description provided for @scannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Scanner'**
+  String get scannerTitle;
+
+  /// No description provided for @scannerCropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust Perspective & Corners'**
+  String get scannerCropTitle;
+
+  /// No description provided for @scannerCropSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag corner handles to align document boundaries'**
+  String get scannerCropSubtitle;
+
+  /// No description provided for @scannerFilterOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get scannerFilterOriginal;
+
+  /// No description provided for @scannerFilterGrayscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get scannerFilterGrayscale;
+
+  /// No description provided for @scannerFilterDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Document'**
+  String get scannerFilterDocument;
+
+  /// No description provided for @scannerAddPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Page'**
+  String get scannerAddPage;
+
+  /// Page count indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String scannerPageCount(int current, int total);
+
+  /// No description provided for @scannerRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get scannerRetake;
+
+  /// No description provided for @scannerDeletePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Page'**
+  String get scannerDeletePage;
+
+  /// No description provided for @scannerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Document'**
+  String get scannerDone;
+
+  /// No description provided for @scannerProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing document...'**
+  String get scannerProcessing;
+
+  /// No description provided for @scannerExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Multi-Page PDF'**
+  String get scannerExportPdf;
+
+  /// No description provided for @scannerExportImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Image'**
+  String get scannerExportImage;
+
+  /// No description provided for @scannerNoCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera is not available on this device'**
+  String get scannerNoCameraError;
+
+  /// Single page document badge
+  ///
+  /// In en, this message translates to:
+  /// **'1 Page • {size}'**
+  String scannerSinglePageBadge(String size);
+
+  /// Multi page document badge
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Pages • {size}'**
+  String scannerMultiPageBadge(int count, String size);
+
+  /// No description provided for @intelligenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Intelligence'**
+  String get intelligenceTitle;
+
+  /// No description provided for @intelligenceAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing document...'**
+  String get intelligenceAnalyzing;
+
+  /// No description provided for @intelligenceExtractingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting text & details...'**
+  String get intelligenceExtractingText;
+
+  /// Suggested document category
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested category: {type}'**
+  String intelligenceSuggestedType(String type);
+
+  /// No description provided for @intelligenceSwitchType.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get intelligenceSwitchType;
+
+  /// No description provided for @intelligenceDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get intelligenceDismiss;
+
+  /// Patient name mismatch warning
+  ///
+  /// In en, this message translates to:
+  /// **'Document indicates patient name \'{detectedName}\''**
+  String intelligencePatientMismatch(String detectedName);
+
+  /// No description provided for @intelligenceNoTextFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No readable text detected in this document'**
+  String get intelligenceNoTextFound;
+
+  /// No description provided for @intelligenceRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Analysis'**
+  String get intelligenceRetry;
+
+  /// No description provided for @intelligenceSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get intelligenceSkip;
+
+  /// No description provided for @intelligenceDoctorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor / Prescriber'**
+  String get intelligenceDoctorLabel;
+
+  /// No description provided for @intelligenceHospitalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital / Clinic'**
+  String get intelligenceHospitalLabel;
+
+  /// No description provided for @intelligenceAutoExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-extracted'**
+  String get intelligenceAutoExtracted;
+
+  /// No description provided for @intelligenceConfidenceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High confidence'**
+  String get intelligenceConfidenceHigh;
+
+  /// No description provided for @intelligenceConfidenceMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium confidence'**
+  String get intelligenceConfidenceMedium;
+
+  /// No description provided for @intelligenceConfidenceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get intelligenceConfidenceLow;
+
+  /// No description provided for @intelligenceReviewedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Review suggestions below before saving'**
+  String get intelligenceReviewedByYou;
+
+  /// No description provided for @scannerUseScanAndAddRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Scan & Add Record'**
+  String get scannerUseScanAndAddRecord;
+
+  /// No description provided for @scannerNoPagesError.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one scanned page is required'**
+  String get scannerNoPagesError;
+
+  /// No description provided for @scannerAddMorePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Add More Pages'**
+  String get scannerAddMorePages;
+
+  /// No description provided for @recordsAttentionUrgentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent Attention Indicator Found'**
+  String get recordsAttentionUrgentTitle;
+
+  /// No description provided for @recordsAttentionUrgentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An explicit critical marker or urgent instruction was detected in this document.'**
+  String get recordsAttentionUrgentSubtitle;
+
+  /// No description provided for @recordsAttentionReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Recommended'**
+  String get recordsAttentionReviewTitle;
+
+  /// No description provided for @recordsAttentionReviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A supported rule identified an abnormal marker or finding requiring follow-up.'**
+  String get recordsAttentionReviewSubtitle;
+
+  /// No description provided for @recordsAttentionNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Rule-Based Alert Detected'**
+  String get recordsAttentionNoneTitle;
+
+  /// No description provided for @recordsAttentionNoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule-based alert was found. This does not indicate that the report is normal or that the patient is healthy.'**
+  String get recordsAttentionNoneSubtitle;
+
+  /// No description provided for @recordsAttentionDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This document organization aid does not constitute a medical diagnosis. Always consult a qualified medical professional for health interpretation.'**
+  String get recordsAttentionDisclaimer;
+
+  /// No description provided for @recordsSourceExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger: {reason}'**
+  String recordsSourceExplanation(String reason);
+
+  /// No description provided for @recordsClinicalResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical & Diagnostic Findings'**
+  String get recordsClinicalResultsTitle;
+
+  /// No description provided for @recordsLabResultsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Tests'**
+  String get recordsLabResultsTab;
+
+  /// No description provided for @recordsMedicationsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get recordsMedicationsTab;
+
+  /// No description provided for @recordsFindingsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnoses & Notes'**
+  String get recordsFindingsTab;
+
+  /// No description provided for @recordsLabTestHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Name'**
+  String get recordsLabTestHeader;
+
+  /// No description provided for @recordsLabValueHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get recordsLabValueHeader;
+
+  /// No description provided for @recordsLabRangeHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference Range'**
+  String get recordsLabRangeHeader;
+
+  /// No description provided for @recordsMedDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'Dosage'**
+  String get recordsMedDosage;
+
+  /// No description provided for @recordsMedFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get recordsMedFrequency;
+
+  /// No description provided for @recordsMedDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get recordsMedDuration;
+
+  /// No description provided for @recordsMedInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get recordsMedInstructions;
+
+  /// No description provided for @recordsPatientUhid.
+  ///
+  /// In en, this message translates to:
+  /// **'UHID / Patient ID'**
+  String get recordsPatientUhid;
+
+  /// No description provided for @recordsDoctorReg.
+  ///
+  /// In en, this message translates to:
+  /// **'Reg. No.'**
+  String get recordsDoctorReg;
+
+  /// No description provided for @recordsDoctorSpeciality.
+  ///
+  /// In en, this message translates to:
+  /// **'Speciality'**
+  String get recordsDoctorSpeciality;
+
+  /// No description provided for @recordsProviderContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Info'**
+  String get recordsProviderContact;
+
+  /// No description provided for @recordsIssuingDept.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get recordsIssuingDept;
+
+  /// No description provided for @recordsOrderingDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering Doctor'**
+  String get recordsOrderingDoctor;
+
+  /// No description provided for @recordsViewDocumentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View Document'**
+  String get recordsViewDocumentAction;
+
+  /// No description provided for @recordsViewerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Preview'**
+  String get recordsViewerTitle;
+
+  /// No description provided for @recordsViewerPageIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String recordsViewerPageIndicator(int current, int total);
+
+  /// No description provided for @recordsViewerPrevPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Page'**
+  String get recordsViewerPrevPage;
+
+  /// No description provided for @recordsViewerNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Page'**
+  String get recordsViewerNextPage;
+
+  /// No description provided for @recordsViewerZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom In'**
+  String get recordsViewerZoomIn;
+
+  /// No description provided for @recordsViewerZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom Out'**
+  String get recordsViewerZoomOut;
+
+  /// No description provided for @recordsViewerResetZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Zoom'**
+  String get recordsViewerResetZoom;
+
+  /// No description provided for @recordsViewerLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load document securely. Please check your network and authorization.'**
+  String get recordsViewerLoadError;
+
+  /// No description provided for @recordsViewerRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Loading'**
+  String get recordsViewerRetry;
+
+  /// No description provided for @recordsViewerUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied. You are not authorized to view this document.'**
+  String get recordsViewerUnauthorized;
+
+  /// No description provided for @recordsDuplicateCandidateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Potential Duplicate Document'**
+  String get recordsDuplicateCandidateTitle;
+
+  /// No description provided for @recordsDuplicateCandidateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A matching document ({details}) is already saved. You may still continue if this is distinct.'**
+  String recordsDuplicateCandidateMessage(String details);
+
+  /// No description provided for @recordsProvenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Provenance & Review'**
+  String get recordsProvenanceTitle;
+
+  /// No description provided for @recordsProvenanceExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracted via OCR'**
+  String get recordsProvenanceExtracted;
+
+  /// No description provided for @recordsProvenanceConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by User'**
+  String get recordsProvenanceConfirmed;
+
+  /// No description provided for @recordsProvenanceNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Review'**
+  String get recordsProvenanceNeedsReview;
+
+  /// No description provided for @recordsSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Summary'**
+  String get recordsSummaryTitle;
+
+  /// No description provided for @visitsAttachCountRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Attach 1 Record} other{Attach {count} Records}}'**
+  String visitsAttachCountRecords(int count);
+
+  /// No description provided for @visitsAttachNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach Records'**
+  String get visitsAttachNoRecords;
+
+  /// No description provided for @visitsRemoveAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove record attachment'**
+  String get visitsRemoveAttachment;
+
+  /// No description provided for @visitsRecordsSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record selected} other{{count} records selected}}'**
+  String visitsRecordsSelectedCount(int count);
+
+  /// No description provided for @visitsAttachedRecordsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached Records'**
+  String get visitsAttachedRecordsSection;
+
+  /// No description provided for @visitsNoRecordsToAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'No medical records found to attach.'**
+  String get visitsNoRecordsToAttach;
+
+  /// No description provided for @visitsSearchRecordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search records by title or type...'**
+  String get visitsSearchRecordsHint;
+
+  /// No description provided for @visitsDoctorNameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor Name (Optional)'**
+  String get visitsDoctorNameOptional;
+
+  /// No description provided for @visitsHospitalOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital / Clinic (Optional)'**
+  String get visitsHospitalOptional;
+
+  /// No description provided for @visitsSpecialtyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty (Optional)'**
+  String get visitsSpecialtyOptional;
+
+  /// No description provided for @accessStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get accessStatusActive;
+
+  /// No description provided for @accessStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Acceptance'**
+  String get accessStatusPending;
+
+  /// No description provided for @accessStatusRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get accessStatusRevoked;
+
+  /// No description provided for @accessStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get accessStatusExpired;
+
+  /// Indicates whose clinical data is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Shared for {name}'**
+  String accessSharedForPatient(String name);
+
+  /// No description provided for @accessHealthcareProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthcare Provider'**
+  String get accessHealthcareProvider;
+
+  /// No description provided for @accessDelegatedCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegated Caregiver'**
+  String get accessDelegatedCaregiver;
+
+  /// No description provided for @accessEditPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Permissions'**
+  String get accessEditPermissions;
+
+  /// No description provided for @accessSavePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Permissions'**
+  String get accessSavePermissions;
+
+  /// No description provided for @accessPermissionsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions updated successfully'**
+  String get accessPermissionsUpdated;
+
+  /// No description provided for @accessFailedToUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update permissions: {error}'**
+  String accessFailedToUpdate(String error);
+
+  /// No description provided for @accessFailedToRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to revoke access: {error}'**
+  String accessFailedToRevoke(String error);
+
+  /// No description provided for @accessFailedToGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to grant access: {error}'**
+  String accessFailedToGrant(String error);
+
+  /// No description provided for @accessScopeMedicalRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Records'**
+  String get accessScopeMedicalRecords;
+
+  /// No description provided for @accessScopeTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Timeline'**
+  String get accessScopeTimeline;
+
+  /// No description provided for @accessScopeMedications.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications & Routine'**
+  String get accessScopeMedications;
+
+  /// No description provided for @accessScopeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Profile'**
+  String get accessScopeProfile;
+
+  /// No description provided for @accessAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get accessAllowed;
+
+  /// No description provided for @accessRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted'**
+  String get accessRestricted;
+
+  /// No description provided for @accessDetailsViewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get accessDetailsViewAction;
+
+  /// No description provided for @accessPrivacyHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Records Are 100% Private'**
+  String get accessPrivacyHeadline;
+
+  /// No description provided for @accessEmptyStateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody currently has access to your medical records or health timeline. Only you can view or grant access to your clinical documents.'**
+  String get accessEmptyStateDesc;
+
+  /// No description provided for @accessSecurityShieldBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Row Level Security Protected'**
+  String get accessSecurityShieldBadge;
+
+  /// No description provided for @familyCareConnectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Care Connection'**
+  String get familyCareConnectionTitle;
+
+  /// No description provided for @familyCareConnectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with family accounts for coordinated care'**
+  String get familyCareConnectionSubtitle;
+
+  /// No description provided for @familyTabConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get familyTabConnections;
+
+  /// No description provided for @familyTabRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get familyTabRequests;
+
+  /// No description provided for @familyTabConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get familyTabConnect;
+
+  /// No description provided for @familyConnectionsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'My Family Connections'**
+  String get familyConnectionsHeader;
+
+  /// No description provided for @familyConnectionsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutually connected NuroVed accounts'**
+  String get familyConnectionsSub;
+
+  /// No description provided for @familyPrimaryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Account (Self)'**
+  String get familyPrimaryAccount;
+
+  /// No description provided for @familyConnectedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected on {date}'**
+  String familyConnectedDate(String date);
+
+  /// No description provided for @familyDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get familyDisconnect;
+
+  /// No description provided for @familyDisconnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Family Member?'**
+  String get familyDisconnectTitle;
+
+  /// No description provided for @familyDisconnectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to disconnect from \"{name}\"? You will no longer see them in your family circle.'**
+  String familyDisconnectMessage(String name);
+
+  /// No description provided for @familyDisconnectedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected from \"{name}\".'**
+  String familyDisconnectedSnackbar(String name);
+
+  /// No description provided for @familyNoConnectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Family Connections Yet'**
+  String get familyNoConnectionsTitle;
+
+  /// No description provided for @familyNoConnectionsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with your family members to stay updated on care routines.'**
+  String get familyNoConnectionsSub;
+
+  /// No description provided for @familyConnectMemberBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Family Member'**
+  String get familyConnectMemberBtn;
+
+  /// No description provided for @familyIncomingRequestsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming Requests'**
+  String get familyIncomingRequestsHeader;
+
+  /// No description provided for @familySentRequestsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent Requests'**
+  String get familySentRequestsHeader;
+
+  /// No description provided for @familyNoIncomingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No incoming connection requests'**
+  String get familyNoIncomingRequests;
+
+  /// No description provided for @familyNoSentRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending sent requests'**
+  String get familyNoSentRequests;
+
+  /// No description provided for @familyAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get familyAccept;
+
+  /// No description provided for @familyDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get familyDecline;
+
+  /// No description provided for @familyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get familyCancel;
+
+  /// No description provided for @familyRequestFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Request from {name}'**
+  String familyRequestFrom(String name);
+
+  /// No description provided for @familyRequestTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name}'**
+  String familyRequestTo(String name);
+
+  /// No description provided for @familyProposedRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed Relation: {relation}'**
+  String familyProposedRelation(String relation);
+
+  /// No description provided for @familyStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get familyStatusPending;
+
+  /// No description provided for @familyStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get familyStatusAccepted;
+
+  /// No description provided for @familyStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get familyStatusRejected;
+
+  /// No description provided for @familyStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get familyStatusCancelled;
+
+  /// No description provided for @familyReciprocalConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Mutual Connection'**
+  String get familyReciprocalConsentTitle;
+
+  /// No description provided for @familyReciprocalConsentPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your relationship to {name}:'**
+  String familyReciprocalConsentPrompt(String name);
+
+  /// No description provided for @familyReciprocalConsentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'A Family Care Connection establishes a mutual family relationship. It does NOT grant access to anyone\'s medical records or health timeline.'**
+  String get familyReciprocalConsentNotice;
+
+  /// No description provided for @familyConfirmAndConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Connect'**
+  String get familyConfirmAndConnect;
+
+  /// No description provided for @familyRequestAcceptedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected with {name} successfully!'**
+  String familyRequestAcceptedSuccess(String name);
+
+  /// No description provided for @familyRequestDeclinedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection request declined.'**
+  String get familyRequestDeclinedSuccess;
+
+  /// No description provided for @familyRequestCancelledSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection request cancelled.'**
+  String get familyRequestCancelledSuccess;
+
+  /// No description provided for @familyFindByUserIdTab.
+  ///
+  /// In en, this message translates to:
+  /// **'NuroVed ID'**
+  String get familyFindByUserIdTab;
+
+  /// No description provided for @familyQrCodeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Code'**
+  String get familyQrCodeTab;
+
+  /// No description provided for @familyEnterNurovedIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter NuroVed ID (e.g. NV-7890-1234)'**
+  String get familyEnterNurovedIdHint;
+
+  /// No description provided for @familyFindUserBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Account'**
+  String get familyFindUserBtn;
+
+  /// No description provided for @familyUserFoundHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Found'**
+  String get familyUserFoundHeader;
+
+  /// No description provided for @familySelectRelationPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select relationship to this person:'**
+  String get familySelectRelationPrompt;
+
+  /// No description provided for @familySendConnectionRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Connection Request'**
+  String get familySendConnectionRequest;
+
+  /// No description provided for @familyRequestSentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection request sent to {name}!'**
+  String familyRequestSentSuccess(String name);
+
+  /// No description provided for @familySelfConnectError.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot send a connection request to your own account.'**
+  String get familySelfConnectError;
+
+  /// No description provided for @familyDuplicateRequestError.
+  ///
+  /// In en, this message translates to:
+  /// **'A connection request is already pending with this user.'**
+  String get familyDuplicateRequestError;
+
+  /// No description provided for @familyAlreadyConnectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already connected with this family member.'**
+  String get familyAlreadyConnectedError;
+
+  /// No description provided for @familyUserNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'No registered NuroVed user found with ID: {id}'**
+  String familyUserNotFoundError(String id);
+
+  /// No description provided for @familyInvalidIdError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid NuroVed ID (e.g. NV-XXXX-XXXX)'**
+  String get familyInvalidIdError;
+
+  /// No description provided for @familyMyQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'My Family Care QR'**
+  String get familyMyQrCode;
+
+  /// No description provided for @familyScanQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get familyScanQrCode;
+
+  /// No description provided for @familyQrInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this QR code to a family member to connect instantly.'**
+  String get familyQrInstructions;
+
+  /// No description provided for @familyCopyIdBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy NuroVed ID'**
+  String get familyCopyIdBtn;
+
+  /// No description provided for @familyIdCopiedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'NuroVed ID copied to clipboard!'**
+  String get familyIdCopiedToast;
+
+  /// No description provided for @familyQrScanInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Align the family care QR code within the frame to connect.'**
+  String get familyQrScanInstruction;
+
+  /// No description provided for @familyCameraPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is required to scan QR codes.'**
+  String get familyCameraPermissionRequired;
+
+  /// No description provided for @familyOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get familyOpenSettings;
+
+  /// No description provided for @familyMedicalAccessSeparationNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Access Separation: Family connection does not grant access to medical records. Access must be granted separately under Care Access.'**
+  String get familyMedicalAccessSeparationNotice;
+
+  /// No description provided for @profileMyNurovedId.
+  ///
+  /// In en, this message translates to:
+  /// **'My NuroVed ID'**
+  String get profileMyNurovedId;
+
+  /// No description provided for @profileCopyId.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy ID'**
+  String get profileCopyId;
+
+  /// No description provided for @profileShareId.
+  ///
+  /// In en, this message translates to:
+  /// **'Share ID'**
+  String get profileShareId;
+
+  /// No description provided for @profileQrShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Code'**
+  String get profileQrShortcut;
+
+  /// No description provided for @profileIdExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your NuroVed ID with family members so they can find you and send a Family Care Connection request.'**
+  String get profileIdExplanation;
+
+  /// No description provided for @profileIdCopiedFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'NuroVed ID copied to clipboard'**
+  String get profileIdCopiedFeedback;
+
+  /// Text message for sharing user NuroVed ID
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with me on NuroVed! My NuroVed ID is {id}. Open NuroVed > Family Care > Connect to send a connection request.'**
+  String profileShareMessage(String id);
+
+  /// No description provided for @profilePrimaryAccountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Patient Account'**
+  String get profilePrimaryAccountBadge;
+
+  /// No description provided for @profileSectionPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Information'**
+  String get profileSectionPersonal;
+
+  /// No description provided for @profileSectionFamilyCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Family & Care'**
+  String get profileSectionFamilyCare;
+
+  /// No description provided for @profileSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profileSectionPreferences;
+
+  /// No description provided for @profileSectionAccountSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Support'**
+  String get profileSectionAccountSupport;
+
+  /// No description provided for @profileFamilyConnectionsTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Care Connections'**
+  String get profileFamilyConnectionsTile;
+
+  /// Subtitle for family connections tile showing count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} connected members'**
+  String profileFamilyConnectionsSubtitle(int count);
+
+  /// No description provided for @profileCareAccessTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Care Access'**
+  String get profileCareAccessTile;
+
+  /// No description provided for @profileCareAccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage hospital & caregiver permissions'**
+  String get profileCareAccessSubtitle;
+
+  /// No description provided for @profileEmergencyCardTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Medical Card'**
+  String get profileEmergencyCardTile;
+
+  /// No description provided for @profileEmergencyCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical health details for first responders'**
+  String get profileEmergencyCardSubtitle;
+
+  /// No description provided for @profileAppPreferencesTile.
+  ///
+  /// In en, this message translates to:
+  /// **'App Settings'**
+  String get profileAppPreferencesTile;
+
+  /// No description provided for @profileAppPreferencesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Units, reminders, preferences'**
+  String get profileAppPreferencesSubtitle;
+
+  /// No description provided for @profileDataPrivacyTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Privacy'**
+  String get profileDataPrivacyTile;
+
+  /// No description provided for @profileDataPrivacySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security controls & data sovereignty'**
+  String get profileDataPrivacySubtitle;
+
+  /// No description provided for @profileCustomerSupportTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get profileCustomerSupportTile;
+
+  /// No description provided for @profileCustomerSupportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get assistance or contact care team'**
+  String get profileCustomerSupportSubtitle;
+
+  /// No description provided for @profileReportProblemTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a Problem'**
+  String get profileReportProblemTile;
+
+  /// No description provided for @profileReportProblemSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback or issue reporting'**
+  String get profileReportProblemSubtitle;
+
+  /// No description provided for @profilePrivacyPolicyTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get profilePrivacyPolicyTile;
+
+  /// No description provided for @profileTermsTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get profileTermsTile;
+
+  /// No description provided for @profileLogoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out?'**
+  String get profileLogoutConfirmTitle;
+
+  /// No description provided for @profileLogoutConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out of your NuroVed account?'**
+  String get profileLogoutConfirmMessage;
+
+  /// No description provided for @profileLogoutConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get profileLogoutConfirmButton;
+
+  /// No description provided for @profileLogoutCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get profileLogoutCancelButton;
+
+  /// No description provided for @profileEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get profileEditAction;
+
+  /// No description provided for @profileInitialsFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'P'**
+  String get profileInitialsFallback;
+
+  /// No description provided for @profileUnassignedId.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned'**
+  String get profileUnassignedId;
+
+  /// No description provided for @familyScannerPermissionDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera Permission Required'**
+  String get familyScannerPermissionDeniedTitle;
+
+  /// No description provided for @familyScannerPermissionDeniedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is needed to scan your family member\'s NuroVed QR code.'**
+  String get familyScannerPermissionDeniedBody;
+
+  /// No description provided for @familyScannerGrantPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Permission'**
+  String get familyScannerGrantPermission;
+
+  /// No description provided for @familyScannerCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera preview is unavailable on this device.'**
+  String get familyScannerCameraUnavailable;
+
+  /// No description provided for @familyInvalidQrError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or unrecognized NuroVed QR code.'**
+  String get familyInvalidQrError;
+
+  /// No description provided for @familyUnsupportedQrVersionError.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code version is not supported. Please update NuroVed.'**
+  String get familyUnsupportedQrVersionError;
+
+  /// No description provided for @familySelfConnectionError.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot connect with your own account.'**
+  String get familySelfConnectionError;
+
+  /// No description provided for @familyRequestAlreadyPendingError.
+  ///
+  /// In en, this message translates to:
+  /// **'A connection request is already pending with this user.'**
+  String get familyRequestAlreadyPendingError;
+
+  /// No description provided for @familyConnectedAccountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Account'**
+  String get familyConnectedAccountBadge;
 }
 
 class _AppLocalizationsDelegate

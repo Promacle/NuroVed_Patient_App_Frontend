@@ -5,6 +5,7 @@ import 'package:nuroved_patient/core/repositories/fake/fake_auth_repository.dart
 import 'package:nuroved_patient/features/auth/controllers/auth_controller.dart';
 import 'package:nuroved_patient/features/auth/screens/login_screen.dart';
 import 'package:nuroved_patient/features/diet/screens/diet_screen.dart';
+import 'package:nuroved_patient/features/diet/screens/food_scanner_screen.dart';
 import 'package:nuroved_patient/features/home/controllers/home_controller.dart';
 import 'package:nuroved_patient/features/home/screens/home_screen.dart';
 import 'package:nuroved_patient/features/home/screens/main_layout.dart';
@@ -74,34 +75,40 @@ void main() {
         final homeCtrl = HomeController();
         expect(homeCtrl.currentIndex, equals(0));
         expect(find.byType(HomeScreen), findsOneWidget);
+        expect(find.byType(FoodScannerScreen), findsNothing);
 
         // Tab 1: Records
         await tester.tap(navTab('Records'));
         await tester.pumpAndSettle();
         expect(homeCtrl.currentIndex, equals(1));
         expect(find.byType(RecordsScreen), findsOneWidget);
+        expect(find.byType(FoodScannerScreen), findsNothing);
 
         // Tab 2: Food Scanner
         await tester.tap(find.byTooltip('Food Scanner'));
         await tester.pumpAndSettle();
         expect(homeCtrl.currentIndex, equals(2));
+        expect(find.byType(FoodScannerScreen), findsOneWidget);
 
         // Tab 3: Visits
         await tester.tap(navTab('Visits'));
         await tester.pumpAndSettle();
         expect(homeCtrl.currentIndex, equals(3));
         expect(find.byType(VisitsScreen), findsOneWidget);
+        expect(find.byType(FoodScannerScreen), findsNothing);
 
         // Tab 4: Profile
         await tester.tap(navTab('Profile'));
         await tester.pumpAndSettle();
         expect(homeCtrl.currentIndex, equals(4));
+        expect(find.byType(FoodScannerScreen), findsNothing);
 
         // Return to Home
         await tester.tap(navTab('Home'));
         await tester.pumpAndSettle();
         expect(homeCtrl.currentIndex, equals(0));
         expect(find.byType(HomeScreen), findsOneWidget);
+        expect(find.byType(FoodScannerScreen), findsNothing);
       },
     );
 
